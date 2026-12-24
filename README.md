@@ -1,5 +1,14 @@
 # LinuxLab
 
+## Connect Gemini locally
+
+1. Create a key in [Google AI Studio](https://aistudio.google.com/apikey) using a project without billing. Check [model pricing](https://ai.google.dev/gemini-api/docs/pricing) before changing models. The app cannot check the billing tier on your key.
+2. In the project root, copy `.env.example` to `.env` if it does not exist. In PowerShell use `if (!(Test-Path .env)) { Copy-Item .env.example .env }`.
+3. In `.env`, paste the key after `GEMINI_API_KEY=`. Keep `GEMINI_MODEL=gemini-3.1-flash-lite` for the default model. Never use a VITE_ prefix or commit the key.
+4. Restart `npm run dev`. Check Settings for the configured model and ask the tutor a question. A Gemini response confirms the key works. An empty key selects offline mode.
+
+The local Express API runs inside Vite during development and preview. A static build alone uses the offline guide. Keep the server on localhost. Public hosting requires a separate authenticated backend.
+
 Practise Linux commands in a browser-based Ubuntu-style terminal. Each tab runs a TypeScript simulator with its own in-memory files. No Linux installation, API keys, Docker or server required.
 
 ## Run locally
@@ -29,7 +38,8 @@ Type `help` for the command list and `man ls` for usage tips. Tab completes name
 - Clear removes visible output. Restart opens a fresh shell on the same virtual disk.
 - Settings → Factory reset replaces only the active tab's virtual disk. Closing a terminal or refreshing the page also discards unsaved virtual data.
 - Successful command names are stored in localStorage. Settings → Reset progress clears that list separately.
-- Questions and terminal input stay in the current page. No AI provider or SSH connection is configured.
+- Automatic explanations stay local. With Gemini configured, sending a question or clicking a suggestion or hint sends the question, up to three recent chat exchanges, the current task and up to four command summaries to Google. Summaries include recognized command names, selected flags, exit codes, common error categories and standard directory names. Raw terminal input, file contents and output are excluded. Never type secrets in chat. Pattern checks cannot identify every credential.
+- New conversation and tab changes clear tutor context. Gemini replies are plain text and never run automatically. The local API limits requests to ten per minute across tabs. Provider limits can be lower.
 
 ## Verify
 

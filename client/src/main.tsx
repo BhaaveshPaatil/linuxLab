@@ -38,7 +38,7 @@ const tasks = [
   ["Create a directory named lab", "mkdir lab"],
   ["Move into your new directory", "cd lab"],
 ];
-type Message = { user?: boolean; text: string; cmd?: string };
+import { useTutor } from "./useTutor";
 function App() {
   const [tabs, setTabs] = useState(() => [make(1)]);
   const [id, select] = useState(1),
@@ -49,8 +49,7 @@ function App() {
     [auto, toggle] = useState(true);
   const [pane, show] = useState("both"),
     [width, split] = useState(35);
-  const [messages, chat] = useState<Message[]>([]),
-    [query, edit] = useState("");
+  const [query, edit] = useState("");
   const [progress, save] = useState<string[]>(() => {
     try {
       const data = JSON.parse(localStorage.getItem("practice") || "[]");
@@ -64,6 +63,15 @@ function App() {
   const [practice, mode] = useState(false),
     [step, advance] = useState(0);
   const [modal, open] = useState("");
+  const {
+    messages,
+    chat,
+    model,
+    record,
+    reset,
+    busy,
+    ask: askTutor,
+  } = useTutor(id, practice ? tasks[step]?.[0] : undefined);
   const end = useRef<HTMLDivElement>(null),
     workspace = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -84,6 +92,7 @@ function App() {
     open("");
   }
   function submit(line: string, output: string, status: number) {
+    record(line, status, output, tab.shell.cwd);
     const c = line.trim().split(/\s/)[0];
     if (!status && Object.hasOwn(guide, c))
       save((old) => (old.includes(c) ? old : [...old, c]));
@@ -132,7 +141,7 @@ function App() {
             : /hint/i.test(q) && tasks[step]
               ? "Try " + tasks[step][1]
               : "My offline guide covers commands, pipes, files and directories. Ask about a command like ls or grep.";
-    chat((m) => [...m, { user: true, text: q }, { text }]);
+    void askTutor(q.trim(), text);
     edit("");
   }
   const total = Object.keys(guide).length;
@@ -289,9 +298,20 @@ function App() {
           <div className="bar flex items-center gap-1 px-3">
             <Sparkles className="purple" size={18} />
             <strong className="ml-1">AI Tutor</strong>
-            <span className="badge">Offline guide</span>
+            <span
+              className="badge"
+              title={model || "Open Settings to configure Gemini"}
+            >
+              {model ? "Gemini" : "Offline guide"}
+            </span>
             <div className="grow" />
-            <button title="New conversation" onClick={() => chat([])}>
+            <button
+              title="New conversation"
+              onClick={() => {
+                reset();
+                edit("");
+              }}
+            >
               <SquarePen />
             </button>
             <button
@@ -309,8 +329,9 @@ function App() {
               <div>
                 <strong>LinuxLab Tutor</strong>
                 <p>
-                  Welcome! I’ll explain commands as you run them. You can also
-                  ask me about a Linux command below.
+                  {model
+                    ? "Ask me about Linux or your last command. I can help explain errors and suggest a next step."
+                    : "I’ll explain commands locally. Ask about a Linux command below, or open Settings to connect Gemini."}
                 </p>
                 {!messages.length && (
                   <div className="suggestions">
@@ -330,10 +351,16 @@ function App() {
             </div>
             {messages.map((m, i) => (
               <div key={i} className={m.user ? "question" : "answer"}>
+                {m.source && <div className="tutor-note">{m.source}</div>}
                 {m.cmd && <code>$ {m.cmd}</code>}
                 {m.text}
               </div>
             ))}
+            {busy && (
+              <div role="status" className="tutor-note">
+                Asking Gemini…
+              </div>
+            )}
             <div ref={end} />
           </div>
           {practice && (
@@ -345,6 +372,12 @@ function App() {
             </div>
           )}
           <div className="compose">
+            {model && (
+              <div className="tutor-note">
+                Questions, recent chat and command summaries go to Google. Leave
+                out secrets.
+              </div>
+            )}
             <button
               role="switch"
               aria-checked={auto}
@@ -364,10 +397,12 @@ function App() {
                 className="grow min-w-0"
                 placeholder="Ask about a command…"
                 aria-label="Tutor question"
+                maxLength={1500}
+                disabled={busy}
                 value={query}
                 onChange={(e) => edit(e.target.value)}
               />
-              <button title="Send question" disabled={!query.trim()}>
+              <button title="Send question" disabled={busy || !query.trim()}>
                 <ArrowUp />
               </button>
             </form>
@@ -389,6 +424,19 @@ function App() {
           </div>
           {modal === "Settings" ? (
             <>
+              <p>
+                {model
+                  ? "Gemini configured · " + model
+                  : "To enable Gemini, set GEMINI_API_KEY in the project’s .env file and restart npm run dev."}{" "}
+                <a
+                  className="underline"
+                  href="https://aistudio.google.com/apikey"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Google AI Studio
+                </a>
+              </p>
               <label>
                 Terminal font size · {font}px
                 <input

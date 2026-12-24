@@ -170,7 +170,7 @@ export function Console({
   useEffect(() => {
     const term = session.term!;
     term.options.theme = {
-      background: light ? "#ffffff" : "#101216",
+      background: light ? "#fffaf8" : "#101216",
       foreground: light ? "#202630" : "#dfe3ea",
       cursor: light ? "#242936" : "#fafafa",
       green: light ? "#08784e" : "#71dfad",
