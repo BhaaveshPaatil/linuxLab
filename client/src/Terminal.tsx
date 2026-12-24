@@ -3,7 +3,7 @@ import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import "@xterm/xterm/css/xterm.css";
 import { Shell } from "./simulator/shell";
-import { home } from "./simulator/filesystem";
+import { home, profiles } from "./simulator/filesystem";
 
 export type Session = { id: number; shell: Shell; term?: Terminal };
 export function Console({
@@ -58,7 +58,7 @@ export function Console({
       term.write(color(32, "student@linuxlab") + ":" + color(34, dir) + "$ ");
     }
     term.writeln(
-      color(33, "●  Ubuntu 24.04 LTS") +
+      color(33, "●  " + profiles[shell.disk.profile].label) +
         "   " +
         color(90, "/   LinuxLab simulation"),
     );

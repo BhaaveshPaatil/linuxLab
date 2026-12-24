@@ -28,6 +28,7 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import "./style.css";
 import { Shell, guide } from "./simulator/shell";
+import { Disk, profiles, type Profile } from "./simulator/filesystem";
 import { Console, type Session } from "./Terminal";
 
 const make = (id: number, shell = new Shell()): Session => ({ id, shell });
@@ -71,7 +72,11 @@ function App() {
     reset,
     busy,
     ask: askTutor,
-  } = useTutor(id, practice ? tasks[step]?.[0] : undefined);
+  } = useTutor(
+    id,
+    profiles[tab.shell.disk.profile].label,
+    practice ? tasks[step]?.[0] : undefined,
+  );
   const end = useRef<HTMLDivElement>(null),
     workspace = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -82,10 +87,15 @@ function App() {
       localStorage.setItem("practice", JSON.stringify(progress));
     } catch {}
   }, [progress]);
+  function addTab(profile: Profile) {
+    const next = make(++seq.current, new Shell(new Disk(profile)));
+    setTabs([...tabs, next]);
+    select(next.id);
+  }
   function restart(factory = false) {
     const next = make(
       ++seq.current,
-      new Shell(factory ? undefined : tab.shell.disk),
+      new Shell(factory ? new Disk(tab.shell.disk.profile) : tab.shell.disk),
     );
     setTabs(tabs.map((t) => (t === tab ? next : t)));
     select(next.id);
@@ -159,6 +169,28 @@ function App() {
           <i />
           Simulation
         </span>
+        <label
+          className="select flex items-center gap-2"
+          title="Ubuntu is a Linux distribution. Linux provides a generic environment."
+        >
+          <Monitor size={16} />
+          <select
+            aria-label="Linux environment"
+            value={tab.shell.disk.profile}
+            onChange={(e) => {
+              const profile = e.target.value as Profile;
+              const existing = [...tabs]
+                .reverse()
+                .find((t) => t.shell.disk.profile === profile);
+              if (existing) select(existing.id);
+              else addTab(profile);
+            }}
+          >
+            <option>Ubuntu</option>
+            <option>Linux</option>
+          </select>
+          <ChevronDown size={14} />
+        </label>
         <label className="select flex items-center gap-2">
           <BookOpen size={16} />
           <select
@@ -202,7 +234,7 @@ function App() {
                 >
                   <button onClick={() => select(t.id)}>
                     <Terminal />
-                    bash {t.id}
+                    {t.shell.disk.profile} {t.id}
                   </button>
                   {tabs.length > 1 && (
                     <button
@@ -222,9 +254,7 @@ function App() {
             <button
               title="New terminal"
               onClick={() => {
-                const next = make(++seq.current);
-                setTabs([...tabs, next]);
-                select(next.id);
+                addTab(tab.shell.disk.profile);
               }}
             >
               <Plus />
@@ -276,7 +306,7 @@ function App() {
             {tab.shell.cwd}
             <div className="grow" />
             <Monitor size={14} />
-            Ubuntu 24.04
+            {profiles[tab.shell.disk.profile].label}
             <span className="sep" />
             bash
           </footer>
@@ -425,17 +455,30 @@ function App() {
           {modal === "Settings" ? (
             <>
               <p>
+                Ubuntu and generic Linux are simulations. Both work without a
+                login, password or API key.
+              </p>
+              <strong>Gemini tutor · optional</strong>
+              <p>
                 {model
                   ? "Gemini configured · " + model
-                  : "To enable Gemini, set GEMINI_API_KEY in the project’s .env file and restart npm run dev."}{" "}
-                <a
-                  className="underline"
-                  href="https://aistudio.google.com/apikey"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Google AI Studio
-                </a>
+                  : "The offline guide is active. Only the app owner needs a key."}{" "}
+                {["localhost", "127.0.0.1", "[::1]"].includes(
+                  location.hostname,
+                ) && (
+                  <>
+                    Set <b>GEMINI_API_KEY</b> in the project’s <b>.env</b> file
+                    and restart npm run dev.{" "}
+                    <a
+                      className="underline"
+                      href="https://aistudio.google.com/apikey"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Google AI Studio
+                    </a>
+                  </>
+                )}
               </p>
               <label>
                 Terminal font size · {font}px

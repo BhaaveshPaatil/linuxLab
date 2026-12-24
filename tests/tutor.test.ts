@@ -3,6 +3,41 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { tutor } from "../server/src/tutor.ts";
 import { sensitive } from "../shared/privacy.ts";
+import express from "express";
+
+test("hosted route serves status and accepts only same-origin HTTPS browser questions", async (t) => {
+  const app = express();
+  app.use(
+    "/api/tutor",
+    tutor(
+      { GEMINI_API_KEY: "dummy-secret" },
+      async () =>
+        Response.json({
+          candidates: [{ content: { parts: [{ text: "Hosted reply" }] } }],
+        }),
+      true,
+    ),
+  );
+  const server = app.listen(0, "127.0.0.1");
+  t.after(() => server.close());
+  await once(server, "listening");
+  const address = server.address();
+  if (!address || typeof address === "string") throw Error();
+  const host = "127.0.0.1:" + address.port;
+  const endpoint = "http://" + host + "/api/tutor";
+  assert.equal((await (await fetch(endpoint)).json()).enabled, true);
+  const ask = (origin: string) =>
+    fetch(endpoint, {
+      method: "POST",
+      headers: { origin, "Content-Type": "application/json" },
+      body: JSON.stringify({ question: "Explain grep" }),
+    });
+  assert.equal((await ask("https://example.com")).status, 403);
+  assert.equal((await ask("http://" + host)).status, 403);
+  assert.deepEqual(await (await ask("https://" + host)).json(), {
+    answer: "Hosted reply",
+  });
+});
 
 test("blocks common credential formats", () => {
   for (const value of [

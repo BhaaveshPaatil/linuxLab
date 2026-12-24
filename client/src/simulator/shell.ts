@@ -1,3 +1,4 @@
+import { profiles } from "./filesystem.ts";
 import { Disk, home, resolve, base, parent } from "./filesystem.ts";
 import { parse } from "./parser.ts";
 export const guide: Record<string, string> = {
@@ -252,7 +253,9 @@ export class Shell {
       hostid: "007f0101",
       arch: "x86_64",
       uname: has("a")
-        ? "Linux linuxlab 6.8.0-generic x86_64 GNU/Linux"
+        ? "Linux linuxlab " +
+          profiles[this.disk.profile].kernel +
+          " x86_64 GNU/Linux"
         : "Linux",
       pwd: this.cwd,
       help: Object.keys(guide).sort().join("  "),

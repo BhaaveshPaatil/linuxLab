@@ -326,6 +326,17 @@ dialog input {
   display: block;
   margin: 15px 0;
 }
+dialog {
+  max-height: 92dvh;
+  overflow-y: auto;
+}
+@media (max-width: 960px) {
+  header .wide,
+  header .status,
+  header .sep {
+    display: none;
+  }
+}
 @media (max-width: 760px) {
   header {
     padding: 0 6px;
@@ -389,5 +400,14 @@ dialog input {
   }
   footer {
     display: none;
+  }
+}
+@media (max-width: 380px) {
+  header .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  header .brand b {
+    display: grid;
   }
 }

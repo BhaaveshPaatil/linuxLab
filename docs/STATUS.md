@@ -22,3 +22,4 @@ This is a teaching simulator with a subset of Bash and Linux command options. It
 Phase 3 added optional Gemini questions, local fallback, a rose and peach light theme, and mock-provider tests. Automatic explanations use the offline guide. Free-form answers require a working Google AI Studio key.
 
 The initial release introduced the virtual disk and parser, connected the command engine to xterm.js, added local learning tools, and verified command behavior and key browser flows. See the Git history for subsequent changes.
+Follow-up work added separate Ubuntu and generic Linux sessions and a Vercel API function. Hosted behavior was tested locally with a mock provider. Live deployment is pending.

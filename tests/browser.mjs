@@ -13,9 +13,7 @@ try {
   assert.equal(
     (
       await (
-        await page.request.get(
-          server.resolvedUrls.local[0] + "api/tutor/status",
-        )
+        await page.request.get(server.resolvedUrls.local[0] + "api/tutor")
       ).json()
     ).enabled,
     false,
@@ -40,6 +38,14 @@ try {
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("Enter");
   await page.locator("code").nth(3).waitFor();
+  const profile = page.getByLabel("Linux environment");
+  await profile.selectOption("Linux");
+  await page.locator("footer").filter({ hasText: "Generic Linux" }).waitFor();
+  await type("cd demo");
+  await page.getByText(/No such file/).waitFor();
+  await profile.selectOption("Ubuntu");
+  await page.locator("footer").filter({ hasText: "demo" }).waitFor();
+  await page.getByTitle("Close tab").last().click();
   await click("Restart shell");
   await type("cd demo");
   await page.locator("footer").filter({ hasText: "demo" }).waitFor();
@@ -65,10 +71,9 @@ try {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.waitForFunction(() => document.body.scrollWidth <= innerWidth);
   const requests = [];
-  await page.route("**/api/tutor/status", (route) =>
-    route.fulfill({ json: { enabled: true, model: "test-model" } }),
-  );
   await page.route("**/api/tutor", (route) => {
+    if (route.request().method() === "GET")
+      return route.fulfill({ json: { enabled: true, model: "test-model" } });
     requests.push(route.request().postDataJSON());
     return route.fulfill({ json: { answer: "Gemini test reply" } });
   });

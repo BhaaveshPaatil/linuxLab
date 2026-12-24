@@ -2,7 +2,7 @@ import express from "express";
 import { sensitive } from "../../shared/privacy.ts";
 
 const instruction = [
-  "You are the LinuxLab tutor for a beginner in a simulated Ubuntu shell.",
+  "You are the LinuxLab tutor for a beginner in a simulated Ubuntu or generic Linux shell. Match the profile in context.",
   "Teach Linux, AWS and DevOps in simple English. Reply in plain text, usually under 160 words.",
   "Explain relevant arguments, flags, expected results, practical uses and risks. Diagnose failures and offer one safe next step.",
   "If context is missing, ask for a non-sensitive example. Never request credentials or claim to run commands.",
@@ -13,6 +13,7 @@ const instruction = [
 export function tutor(
   env: Record<string, string | undefined>,
   send: typeof fetch = fetch,
+  hosted = false,
 ) {
   const app = express();
   const key = env.GEMINI_API_KEY?.trim();
@@ -23,15 +24,15 @@ export function tutor(
   app.disable("x-powered-by");
   app.use((req, res, next) => {
     res.set("Cache-Control", "no-store");
-    if (
-      !["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(
+    const local =
+      ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(
         req.socket.remoteAddress || "",
-      ) ||
-      !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(
-        req.headers.host || "",
-      ) ||
+      ) &&
+      /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host || "");
+    if (
+      (!hosted && !local) ||
       (req.method === "POST" &&
-        req.headers.origin !== "http://" + req.headers.host &&
+        (hosted || req.headers.origin !== "http://" + req.headers.host) &&
         req.headers.origin !== "https://" + req.headers.host)
     ) {
       res.sendStatus(403);
@@ -39,7 +40,7 @@ export function tutor(
     }
     next();
   });
-  app.get("/status", (_, res) => {
+  app.get(["/", "/status"], (_, res) => {
     res.json({ enabled, model: enabled ? model : null });
   });
   app.post("/", express.json({ limit: "20kb" }), async (req, res) => {

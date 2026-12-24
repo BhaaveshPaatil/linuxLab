@@ -10,9 +10,24 @@ export function resolve(cwd: string, name: string) {
 export const parent = (p: string) => resolve(p, "..");
 export const base = (p: string) => p.split("/").pop() || "/";
 type Entry = { dir: boolean; data: string; mode: string; owner: string };
+export const profiles = {
+  Ubuntu: {
+    label: "Ubuntu 24.04 LTS",
+    kernel: "6.8.0-generic",
+    release: 'NAME="Ubuntu"\nVERSION_ID="24.04"\nID=ubuntu\n',
+  },
+  Linux: {
+    label: "Generic Linux",
+    kernel: "6.6.0",
+    release: 'NAME="Generic Linux"\nID=linux\n',
+  },
+};
+export type Profile = keyof typeof profiles;
 export class Disk {
+  readonly profile: Profile;
   nodes = new Map<string, Entry>();
-  constructor() {
+  constructor(profile: Profile = "Ubuntu") {
+    this.profile = profile;
     for (const p of [
       "/",
       "/home",
@@ -41,7 +56,7 @@ export class Disk {
     this.write(home + "/.bashrc", "export USER=student\n");
     for (const [p, data] of [
       ["/etc/hostname", "linuxlab\n"],
-      ["/etc/os-release", 'NAME="Ubuntu"\nVERSION_ID="24.04"\n'],
+      ["/etc/os-release", profiles[profile].release],
       [
         "/var/log/app.log",
         "INFO Server started\nERROR Missing config\nINFO Using defaults\n",

@@ -3,7 +3,7 @@ import { sensitive } from "../../shared/privacy";
 import { guide } from "./simulator/shell";
 
 type Message = { user?: boolean; text: string; cmd?: string; source?: string };
-export function useTutor(tabId: number, task?: string) {
+export function useTutor(tabId: number, profile: string, task?: string) {
   const [model, setModel] = useState("");
   const [messages, chat] = useState<Message[]>([]);
   const [busy, setBusy] = useState(false);
@@ -12,7 +12,7 @@ export function useTutor(tabId: number, task?: string) {
   const recent = useRef<string[]>([]);
   const cache = useRef(new Map<string, string>());
   useEffect(() => {
-    fetch("/api/tutor/status")
+    fetch("/api/tutor")
       .then((r) => r.json())
       .then((s) => {
         if (s.enabled) setModel(s.model);
@@ -70,7 +70,7 @@ export function useTutor(tabId: number, task?: string) {
     setBusy(true);
     const context = [
       ...recent.current,
-      task ? "Practice: " + task : "Explain mode",
+      profile + " · " + (task ? "Practice: " + task : "Explain mode"),
     ];
     const body = JSON.stringify({
       question,

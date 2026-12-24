@@ -7,7 +7,17 @@
 3. In `.env`, paste the key after `GEMINI_API_KEY=`. Keep `GEMINI_MODEL=gemini-3.1-flash-lite` for the default model. Never use a VITE_ prefix or commit the key.
 4. Restart `npm run dev`. Check Settings for the configured model and ask the tutor a question. A Gemini response confirms the key works. An empty key selects offline mode.
 
-The local Express API runs inside Vite during development and preview. A static build alone uses the offline guide. Keep the server on localhost. Public hosting requires a separate authenticated backend.
+The local Express API runs inside Vite during development and preview. A static build alone uses the offline guide.
+
+## Host the tutor on Vercel
+
+Import this repository as a Vite project from its root so Vercel includes the Node function in `api/tutor.ts`. Under Project Settings → Environment Variables add `GEMINI_API_KEY` for Production, then redeploy. Optionally set `GEMINI_MODEL`. Do not prefix secrets with `VITE_`. Check `/api/tutor` for enabled status and send a question to verify Google accepts the key.
+
+Visitors share the project’s Google quota without seeing the key. No visitor account is required. The endpoint checks the browser origin and allows ten requests per minute per running instance. This is not authentication or a global quota cap. Use a project without billing. For a public launch, configure a shared rate limit or access controls to prevent quota exhaustion. No key is needed for the offline guide.
+
+## Switch environments
+
+Use the top selector to switch between Ubuntu 24.04 and generic Linux. Ubuntu is a Linux distribution. Both simulations use the same Bash command subset, with separate virtual disks and shell histories. Compare `cat /etc/os-release` and `uname -a`. Switching tabs resets the tutor conversation.
 
 Practise Linux commands in a browser-based Ubuntu-style terminal. Each tab runs a TypeScript simulator with its own in-memory files. No Linux installation, API keys, Docker or server required.
 
