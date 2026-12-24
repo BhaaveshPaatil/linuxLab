@@ -1,10 +1,11 @@
 import lessons from "./lessons.json" with { type: "json" };
 import challenges from "./challenges.json" with { type: "json" };
 import { home } from "../simulator/filesystem.ts";
+import { incidents } from "./incidents.ts";
 import { guide, type Shell } from "../simulator/shell.ts";
 export { lessons, challenges };
 export type Activity = (typeof lessons)[number] | (typeof challenges)[number];
-export type Mode = "Explain" | "Practice" | "Lessons" | "Interview";
+export type Mode = "Explain" | "Practice" | "Lessons" | "Interview" | "Debug";
 
 export function assess(task: Activity, shell: Shell) {
   return task.rules.map((rule) => {
@@ -14,6 +15,38 @@ export function assess(task: Activity, shell: Shell) {
     const file = node && !node.dir;
     const name = "~/" + path;
     switch (kind) {
+      case "index":
+        return {
+          label: "Package index refreshed",
+          met: shell.disk.machine.refreshed,
+        };
+      case "package":
+        return {
+          label: path + " installed",
+          met: shell.disk.machine.installed.has(path),
+        };
+      case "online":
+        return {
+          label: "Network interface up",
+          met: shell.disk.machine.online,
+        };
+      case "running":
+        return {
+          label: path + " running",
+          met: !!shell.disk.machine.units.get(path)?.pid,
+        };
+      case "enabled":
+        return {
+          label: path + " enabled",
+          met: !!shell.disk.machine.units.get(path)?.enabled,
+        };
+      case "script":
+        return {
+          label: name + " executed successfully",
+          met:
+            shell.disk.machine.ran.has(home + "/" + path) &&
+            shell.disk.machine.ran.get(home + "/" + path) === node?.data,
+        };
       case "directory":
         return { label: name + " is a directory", met: !!node?.dir };
       case "file":
@@ -83,7 +116,7 @@ export function restore(raw: string | null, legacy: string | null): Stats {
     stats.days = list(data.days);
     stats.completed = list(data.completed).filter(
       (id) =>
-        [...lessons, ...challenges].some((t) => t.id === id) ||
+        [...lessons, ...challenges, ...incidents].some((t) => t.id === id) ||
         /^bonus-[a-z]{3,16}-(log|disk|service)-(600|640)$/.test(id),
     );
     if (Number.isSafeInteger(data.seconds) && data.seconds > 0)

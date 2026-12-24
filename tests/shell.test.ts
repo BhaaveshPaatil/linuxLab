@@ -2,6 +2,35 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Shell, guide } from "../client/src/simulator/shell.ts";
 const cases: Record<string, string> = {
+  "sudo whoami": "root",
+  "apt list": "curl",
+  "systemctl list-units": "UNIT",
+  journalctl: "No entries",
+  ps: "bash",
+  top: "systemd",
+  jobs: "",
+  uptime: "processes",
+  df: "vda1",
+  lsblk: "vda",
+  free: "Mem:",
+  "which curl": "/usr/bin/curl",
+  "whereis curl": "curl:",
+  "ip addr": "eth0",
+  "ping localhost": "0% packet loss",
+  "nslookup repo.lab": "192.0.2.20",
+  ss: "Proto",
+  netstat: "Proto",
+  "curl https://example.com": "Example Domain",
+  "wget https://example.com": "Saved",
+  "bash -c 'echo yes'": "yes",
+  "sh -c 'echo yes'": "yes",
+  "source .bashrc": "",
+  "test -d /home": "",
+  "[ -f welcome.txt ]": "",
+  "exit 0": "",
+  "printf hello": "hello",
+  "service nginx status": "not found",
+  "kill 999": "No such process",
   pwd: "/home/student",
   ls: "welcome.txt",
   "cd Documents": "",
@@ -67,7 +96,11 @@ test("every listed command has a case", () =>
 for (const [line, expected] of Object.entries(cases))
   test(line, () => {
     const result = new Shell().run(line);
-    assert.equal(result.status, Number(line === "false"), result.output);
+    assert.equal(
+      result.status,
+      Number(["false", "kill 999", "service nginx status"].includes(line)),
+      result.output,
+    );
     assert.ok(result.output.includes(expected), result.output);
     if (line === "clear") assert.ok(result.clear);
   });

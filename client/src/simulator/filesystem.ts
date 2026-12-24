@@ -1,3 +1,4 @@
+import { Machine } from "./machine.ts";
 export const home = "/home/student";
 export function resolve(cwd: string, name: string) {
   const parts: string[] = [];
@@ -24,6 +25,14 @@ export const profiles = {
 };
 export type Profile = keyof typeof profiles;
 export class Disk {
+  machine = new Machine();
+  capacity = 8 * 1024 * 1024;
+  usedBytes() {
+    let bytes = 0;
+    for (const n of this.nodes.values())
+      bytes += new TextEncoder().encode(n.data).length;
+    return bytes;
+  }
   readonly profile: Profile;
   nodes = new Map<string, Entry>();
   constructor(profile: Profile = "Ubuntu") {
@@ -57,6 +66,10 @@ export class Disk {
     this.write(home + "/.bashrc", "export USER=student\n");
     for (const [p, data] of [
       ["/etc/hostname", "linuxlab\n"],
+      [
+        "/lab/check.sh",
+        '#!/bin/bash\nif systemctl is-active nginx; then\n  echo "Web service online"\nelse\n  echo "Check nginx"\n  exit 1\nfi\n',
+      ],
       ["/lab/packages", "nginx 1.24 installed\ncurl 8.5 installed\n"],
       ["/lab/services", "proxy active\nworker inactive\napi active\n"],
       ["/lab/listeners", "127.0.0.1:8080 web\n0.0.0.0:443 proxy\n"],
@@ -108,6 +121,14 @@ export class Disk {
     });
   }
   write(p: string, data: string, append = false) {
+    const size = (s: string) => new TextEncoder().encode(s).length;
+    if (
+      this.usedBytes() +
+        size(data) -
+        (append ? 0 : size(this.nodes.get(p)?.data ?? "")) >
+      this.capacity
+    )
+      throw Error("No space left on device");
     if (!this.nodes.has(p)) this.create(p, false);
     const n = this.get(p);
     if (n.dir) throw Error(p + ": Is a directory");

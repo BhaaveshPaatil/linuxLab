@@ -2,6 +2,8 @@ import { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Terminal,
+  Bug,
+  FileCode2,
   Settings2,
   Sun,
   Moon,
@@ -31,6 +33,9 @@ import "./style.css";
 import { Shell, guide } from "./simulator/shell";
 import { Disk, profiles, type Profile } from "./simulator/filesystem";
 import { Console, type Session } from "./Terminal";
+import { Debug } from "./learning/Debug";
+import { ScriptEditor } from "./ScriptEditor";
+import { prepare, incidentFor } from "./learning/incidents";
 
 const make = (id: number, shell = new Shell()): Session => ({ id, shell });
 import { useLearning, Study, Interview, Dashboard } from "./learning/Learning";
@@ -110,15 +115,23 @@ function App() {
     reset,
     busy,
     ask: askTutor,
-  } = useTutor(id, profiles[tab.shell.disk.profile].label, tutorTask?.goal);
+  } = useTutor(
+    id,
+    profiles[tab.shell.disk.profile].label,
+    tutorTask?.goal ?? incidentFor(tab.shell.disk)?.symptom,
+  );
   const end = useRef<HTMLDivElement>(null),
     workspace = useRef<HTMLElement>(null);
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
   }, [messages]);
 
-  function addTab(profile: Profile) {
-    const next = make(++seq.current, new Shell(new Disk(profile)));
+  function focusTerminal() {
+    if (pane !== "both") flushSync(() => show("both"));
+    tab.term?.focus();
+  }
+  function addTab(profile: Profile, disk = new Disk(profile)) {
+    const next = make(++seq.current, new Shell(disk));
     setTabs([...tabs, next]);
     select(next.id);
   }
@@ -210,6 +223,7 @@ function App() {
               ["Practice", Target],
               ["Lessons", GraduationCap],
               ["Interview", MessagesSquare],
+              ["Debug", Bug],
             ]}
             value={mode}
             onChange={(value) => {
@@ -258,7 +272,10 @@ function App() {
                 >
                   <button onClick={() => select(t.id)}>
                     <Terminal />
-                    {t.shell.disk.profile} {t.id}
+                    {t.shell.disk.machine.scenario
+                      ? "Debug"
+                      : t.shell.disk.profile}{" "}
+                    {t.id}
                   </button>
                   {tabs.length > 1 && (
                     <button
@@ -284,6 +301,9 @@ function App() {
               <Plus />
             </button>
             <div className="grow" />
+            <button title="Script editor" onClick={() => open("Script editor")}>
+              <FileCode2 />
+            </button>
             <button
               title="Clear display"
               onClick={() => {
@@ -358,7 +378,9 @@ function App() {
                     ? "Guided lessons"
                     : mode === "Practice"
                       ? "Practical challenges"
-                      : "Interview"}
+                      : mode === "Debug"
+                        ? "Debugging lab"
+                        : "Interview"}
                 </strong>
                 <div className="grow" />
                 <button
@@ -397,16 +419,25 @@ function App() {
               <PanelLeft />
             </button>
           </div>
-          {task ? (
+          {mode === "Debug" ? (
+            <Debug
+              key={id}
+              completed={stats.completed}
+              disk={tab.shell.disk}
+              start={(item) => {
+                const profile = tab.shell.disk.profile;
+                addTab(profile, prepare(item, profile));
+                show("both");
+              }}
+              focus={focusTerminal}
+            />
+          ) : task ? (
             <Study
               gemini={Boolean(model)}
               key={id + task.id}
               learning={learning}
               shell={tab.shell}
-              focus={() => {
-                show("both");
-                requestAnimationFrame(() => tab.term?.focus());
-              }}
+              focus={focusTerminal}
             />
           ) : mode === "Interview" ? (
             <Interview learning={learning} />
@@ -496,8 +527,17 @@ function App() {
             </>
           )}
         </aside>
+        {modal === "Script editor" && (
+          <ScriptEditor
+            shell={tab.shell}
+            close={() => {
+              open("");
+              requestAnimationFrame(() => tab.term?.focus());
+            }}
+          />
+        )}
       </main>
-      {modal && (
+      {modal && modal !== "Script editor" && (
         <dialog
           className={modal === "Progress" ? "report" : ""}
           open

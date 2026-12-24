@@ -1,7 +1,20 @@
 import { profiles } from "./filesystem.ts";
 import { Disk, home, resolve, base, parent } from "./filesystem.ts";
 import { parse } from "./parser.ts";
+import { binaries } from "./machine.ts";
+import { system, systemGuide } from "./system.ts";
+import { network, networkGuide } from "./network.ts";
+import {
+  program,
+  condition,
+  format,
+  scriptGuide,
+  type Budget,
+} from "./script.ts";
 export const guide: Record<string, string> = {
+  ...systemGuide,
+  ...networkGuide,
+  ...scriptGuide,
   pwd: "Print your current directory. Use pwd before changing files.",
   ls: "List files. Try ls -la to include hidden entries, owners and permissions.",
   cd: "Change directory. Use cd .. to go up or cd ~ to return home.",
@@ -85,6 +98,10 @@ function fail(message: string): never {
   throw Error(message);
 }
 export class Shell {
+  budget: Budget = { remaining: 500, depth: 0, bytes: 1000000 };
+  variables(): Record<string, string> {
+    return { ...this.env, PWD: this.cwd, "?": String(this.status) };
+  }
   cwd = home;
   history: string[] = [];
   successful: string[] = [];
@@ -116,26 +133,24 @@ export class Shell {
   }
   run(line: string) {
     this.successful = [];
+    if (line.trim()) this.history.push(line);
+    this.budget = { remaining: 500, depth: 0, bytes: 1000000 };
+    return program(this, line, this.budget);
+  }
+  pipeline(line: string) {
     let output = "",
       clear = false,
       command = "";
     if (!line.trim()) return { output, clear, status: this.status };
-    this.history.push(line);
     try {
-      const tokens = parse(line, {
-        ...this.env,
-        PWD: this.cwd,
-        "?": String(this.status),
-      });
-      let input = "",
-        join = ";";
+      const tokens = parse(line, this.variables());
+      let input = "";
       for (let i = 0; i < tokens.length;) {
         const args: string[] = [];
         let dest = "",
           append = false,
           src = "";
-        const enabled =
-          join === "&&" ? !this.status : join === "||" ? !!this.status : true;
+        if (--this.budget.remaining < 0) fail("Script step limit exceeded");
         while (i < tokens.length) {
           const t = tokens[i];
           if (t.op && [";", "|", "&&", "||"].includes(t.value)) break;
@@ -148,7 +163,7 @@ export class Shell {
               dest = this.path(file.value);
               append = t.value === ">>";
             }
-          } else if (t.glob && enabled) {
+          } else if (t.glob) {
             const p = this.path(t.value),
               prefix = t.value.slice(0, t.value.lastIndexOf("/") + 1);
             const names = this.disk
@@ -167,7 +182,7 @@ export class Shell {
         const next = tokens[i++]?.value;
         if (next && next !== ";" && i >= tokens.length)
           fail("Incomplete command");
-        if (enabled) {
+        {
           command = args.shift()!;
           this.status = 0;
           const data = this.execute(
@@ -180,14 +195,14 @@ export class Shell {
             output = "";
           }
           if (dest) this.disk.write(dest, data, append);
-          if (!this.status) this.successful.push(command);
+          if (!this.status && Object.hasOwn(guide, command))
+            this.successful.push(command);
           input = dest ? "" : data;
           if (next !== "|") {
             output += input;
             input = "";
           }
         }
-        join = next;
       }
     } catch (e) {
       this.status = this.status || 1;
@@ -195,7 +210,70 @@ export class Shell {
     }
     return { output, clear, status: this.status };
   }
-  execute(c: string, args: string[], input: string): string {
+  execute(c: string, args: string[], input: string, admin = false): string {
+    if (c === "sudo") {
+      const cmd = args.shift();
+      if (
+        !cmd ||
+        !["apt", "systemctl", "service", "ip", "kill", "whoami", "id"].includes(
+          cmd,
+        )
+      )
+        fail("Use sudo with apt, systemctl, service, ip, kill, id or whoami");
+      const data = this.execute(cmd, args, input, true);
+      if (!this.status) this.successful.push(cmd);
+      return data;
+    }
+    if (Object.hasOwn(systemGuide, c))
+      return system(this, c, args, admin, guide);
+    const pkg = binaries.get(c);
+    if (pkg && !this.disk.machine.installed.has(pkg)) {
+      this.status = 127;
+      fail("command not found. Install with sudo apt install " + pkg);
+    }
+    if (Object.hasOwn(networkGuide, c)) return network(this, c, args, admin);
+    if (c === "printf") return format(args);
+    if (c === "test" || c === "[") {
+      if (c === "[" && args.pop() !== "]") fail("Missing ]");
+      this.status = Number(!condition(this, args));
+      return "";
+    }
+    if (/^[A-Za-z_]\w*=/.test(c) && !args.length)
+      return this.execute("export", [c], input);
+    if (c === "bash" || c === "sh" || c === "source" || c.includes("/")) {
+      const direct = c.includes("/");
+      const file = direct ? c : args.shift();
+      if (!file) fail("Provide a virtual script path or -c command");
+      const inline = file === "-c" && c !== "source";
+      const path = this.path(file);
+      if (direct) this.disk.check(path, 1);
+      const code = inline ? args.shift() : this.disk.read(path);
+      if (code === undefined) fail("Expected a command string");
+      if (this.budget.depth >= 8) fail("Script recursion limit exceeded");
+      const child = new Shell(this.disk);
+      child.budget = this.budget;
+      child.cwd = this.cwd;
+      child.env = { ...this.env };
+      for (const k of Object.keys(child.env))
+        if (/^\d+$/.test(k)) delete child.env[k];
+      child.env["0"] = inline ? (args.shift() ?? c) : file;
+      child.env["#"] = String(args.length);
+      child.env["@"] = args.join(" ");
+      args.forEach((v, i) => (child.env[String(i + 1)] = v));
+      this.budget.depth++;
+      const result = program(child, code, this.budget);
+      this.budget.depth--;
+      if (c === "source") {
+        this.cwd = child.cwd;
+        this.env = Object.fromEntries(
+          Object.entries(child.env).filter(([k]) => !/^\d+$|^[#@]$/.test(k)),
+        );
+      }
+      this.status = result.status;
+      if (direct && !this.status) this.disk.machine.ran.set(path, code);
+      this.successful.push(...child.successful);
+      return result.output;
+    }
     if (!Object.hasOwn(guide, c)) {
       this.status = 127;
       fail("command not found. Type help for available commands");
@@ -247,11 +325,13 @@ export class Shell {
     const walk = (k: string): string[] =>
       d.get(k).dir ? [k, ...d.children(k).flatMap(walk)] : [k];
     const fixed: Record<string, string> = {
-      whoami: "student",
+      whoami: admin ? "root" : "student",
       logname: "student",
       users: "student",
       groups: "student sudo",
-      id: "uid=1000(student) gid=1000(student) groups=1000(student),27(sudo)",
+      id: admin
+        ? "uid=0(root) gid=0(root)"
+        : "uid=1000(student) gid=1000(student) groups=1000(student),27(sudo)",
       hostname: "linuxlab",
       hostid: "007f0101",
       arch: "x86_64",
@@ -375,6 +455,11 @@ export class Shell {
       }
       case "chmod":
         count(2);
+        if (a === "+x" && d.get(paths[1]).owner === "student") {
+          const node = d.get(paths[1]);
+          node.mode = [...node.mode].map((v) => Number(v) | 1).join("");
+          return "";
+        }
         if (!/^[0-7]{3}$/.test(a) || d.get(paths[1]).owner !== "student")
           fail("Invalid mode or owner");
         d.get(paths[1]).mode = a;

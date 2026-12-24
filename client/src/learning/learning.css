@@ -2,7 +2,7 @@
   width: 194px;
 }
 .selectors .segments:last-child {
-  width: 416px;
+  width: 506px;
 }
 .study,
 .dashboard {
@@ -127,7 +127,7 @@ summary::marker {
   text-align: left;
   color: var(--text);
 }
-.library-row svg {
+.library-row svg:last-child {
   margin-left: auto;
 }
 .library-row[aria-current="true"] {
@@ -181,14 +181,14 @@ summary::marker {
   display: block;
   font-size: 18px;
 }
-@media (max-width: 1200px) {
+@media (max-width: 1280px) {
   header .wide,
   header .status,
   header .sep {
     display: none;
   }
 }
-@media (max-width: 990px) {
+@media (max-width: 1080px) {
   .selectors .segments label {
     padding: 0;
     font-size: 12px;
@@ -197,14 +197,18 @@ summary::marker {
     width: 160px;
   }
   .selectors .segments:last-child {
-    width: 344px;
+    width: 430px;
   }
   .selectors {
     margin: 0;
     gap: 6px;
   }
 }
-@media (min-width: 761px) and (max-width: 850px) {
+@media (min-width: 761px) and (max-width: 930px) {
+  header {
+    gap: 6px !important;
+    padding-inline: 10px;
+  }
   .selectors svg {
     display: none;
   }
@@ -212,7 +216,7 @@ summary::marker {
     width: 125px;
   }
   .selectors .segments:last-child {
-    width: 286px;
+    width: 346px;
   }
 }
 @media (max-width: 760px) {
@@ -232,7 +236,7 @@ summary::marker {
     font-size: 18px;
   }
 }
-@media (max-width: 490px) {
+@media (max-width: 560px) {
   .selectors {
     display: contents;
   }
@@ -254,6 +258,9 @@ summary::marker {
   }
 }
 @media (max-width: 360px) {
+  .selectors .segments label {
+    font-size: 10.5px;
+  }
   header .brand b {
     display: none;
   }

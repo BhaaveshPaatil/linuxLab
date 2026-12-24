@@ -19,6 +19,9 @@ try {
     false,
   );
   const type = async (s) => {
+    await page
+      .locator(".xterm-helper-textarea:focus")
+      .waitFor({ state: "attached" });
     await page.keyboard.type(s);
     await page.keyboard.press("Enter");
   };
@@ -181,6 +184,27 @@ try {
   await ask("token=secret");
   await page.getByText(/Possible credential/).waitFor();
   assert.equal(requests.length, 2);
+  await click("Script editor");
+  await page.getByText("Save script", { exact: true }).click();
+  await page.getByText(/Saved in this tab/).waitFor();
+  await click("Close editor");
+  await page.locator(".xterm").click();
+  await type("bash ~/demo.sh > stages");
+  await type("cat stages");
+  await page
+    .locator(".xterm-rows")
+    .getByText("deploy", { exact: true })
+    .waitFor();
+  await page.getByRole("radio", { name: "Debug" }).click();
+  await page.getByText("Port 80 already in use").click();
+  await page.getByText("Focus terminal").click();
+  await type("sudo systemctl stop apache2");
+  await type("sudo systemctl start nginx");
+  await page.getByText("Incident resolved").waitFor();
+  await click("Learning progress");
+  await page.getByText(/Debugging · 1 \/ 7 solved/).waitFor();
+  await click("Close");
+  await page.getByTitle("Close tab").last().click();
   await practice.click();
   await page.getByText("Browse all").click();
   await page.getByText("Generate bonus with Gemini").click();
@@ -190,7 +214,16 @@ try {
   await type("mkdir -p ~/drills/nova");
   await type("grep ERROR /var/log/app.log > ~/drills/nova/log.txt");
   await type("chmod 600 ~/drills/nova/log.txt");
-  await page.getByText("Challenge completed").waitFor();
+  await page
+    .getByText("Challenge completed")
+    .waitFor()
+    .catch(async (e) => {
+      console.log(
+        await page.locator(".xterm-rows").innerText(),
+        await page.locator(".exercise").innerText(),
+      );
+      throw e;
+    });
   assert.deepEqual(errors, []);
   console.log("Browser checks passed");
 } finally {

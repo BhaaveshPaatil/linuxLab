@@ -24,6 +24,7 @@ import {
   type Activity,
 } from "./engine";
 import "./learning.css";
+import { incidents, incidentFor } from "./incidents";
 import { bonusTask, requestBonus } from "./bonus";
 
 function readStats() {
@@ -93,6 +94,9 @@ export function useLearning() {
     );
   }
   function validate(shell: Shell, manual = false) {
+    const incident = incidentFor(shell.disk);
+    if (incident && incident.checks(shell.disk).every(([, met]) => met))
+      save((s) => update(s, { completed: incident.id }));
     const completed =
       task && assess(task, shell).every((c) => c.met) ? task.id : undefined;
     save((s) =>
@@ -459,6 +463,23 @@ export function Dashboard({ learning: l }: { learning: Learning }) {
           </div>
         ))}
       </div>
+      <details>
+        <summary>
+          Debugging ·{" "}
+          {incidents.filter((i) => s.completed.includes(i.id)).length} /{" "}
+          {incidents.length} solved
+        </summary>
+        {incidents.map((i) => (
+          <div className="criterion" key={i.id}>
+            {s.completed.includes(i.id) ? (
+              <Check className="done" />
+            ) : (
+              <Circle />
+            )}
+            {i.title}
+          </div>
+        ))}
+      </details>
       <h3>Interview history</h3>
       <p>
         {right} correct · {wrong} incorrect
