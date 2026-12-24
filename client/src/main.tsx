@@ -16,7 +16,8 @@ import {
   ArrowUpRight,
   PanelRight,
   PanelLeft,
-  ChevronDown,
+  Target,
+  Disc3,
   BookOpen,
   Folder,
   SquarePen,
@@ -40,6 +41,45 @@ const tasks = [
   ["Move into your new directory", "cd lab"],
 ];
 import { useTutor } from "./useTutor";
+import { flushSync } from "react-dom";
+import type { LucideIcon } from "lucide-react";
+
+function Segments<T extends string>({
+  label,
+  items,
+  value,
+  onChange,
+}: {
+  label: string;
+  items: [[T, LucideIcon], [T, LucideIcon]];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div
+      className="segments"
+      role="radiogroup"
+      aria-label={label}
+      data-second={value === items[1][0]}
+    >
+      <span aria-hidden="true" className="slider" />
+      {items.map(([name, Icon]) => (
+        <label key={name}>
+          <input
+            type="radio"
+            name={label}
+            value={name}
+            checked={value === name}
+            onChange={() => onChange(name)}
+          />
+          <Icon aria-hidden="true" size={15} />
+          {name}
+        </label>
+      ))}
+    </div>
+  );
+}
+
 function App() {
   const [tabs, setTabs] = useState(() => [make(1)]);
   const [id, select] = useState(1),
@@ -169,44 +209,36 @@ function App() {
           <i />
           Simulation
         </span>
-        <label
-          className="select flex items-center gap-2"
-          title="Ubuntu is a Linux distribution. Linux provides a generic environment."
-        >
-          <Monitor size={16} />
-          <select
-            aria-label="Linux environment"
+        <div className="selectors">
+          <Segments<Profile>
+            label="Linux environment"
+            items={[
+              ["Ubuntu", Disc3],
+              ["Linux", Terminal],
+            ]}
             value={tab.shell.disk.profile}
-            onChange={(e) => {
-              const profile = e.target.value as Profile;
+            onChange={(profile) => {
               const existing = [...tabs]
                 .reverse()
                 .find((t) => t.shell.disk.profile === profile);
               if (existing) select(existing.id);
               else addTab(profile);
             }}
-          >
-            <option>Ubuntu</option>
-            <option>Linux</option>
-          </select>
-          <ChevronDown size={14} />
-        </label>
-        <label className="select flex items-center gap-2">
-          <BookOpen size={16} />
-          <select
-            aria-label="Learning mode"
+          />
+          <Segments
+            label="Learning mode"
+            items={[
+              ["Explain", BookOpen],
+              ["Practice", Target],
+            ]}
             value={practice ? "Practice" : "Explain"}
-            onChange={(e) => {
-              mode(e.target.value === "Practice");
+            onChange={(value) => {
+              mode(value === "Practice");
               advance(0);
               show("both");
             }}
-          >
-            <option>Explain</option>
-            <option>Practice</option>
-          </select>
-          <ChevronDown size={14} />
-        </label>
+          />
+        </div>
         <div className="grow" />
         <button title="Learning progress" onClick={() => open("Progress")}>
           <ChartNoAxesColumn size={17} />
@@ -217,7 +249,20 @@ function App() {
         <button title="Settings" onClick={() => open("Settings")}>
           <Settings2 />
         </button>
-        <button title="Toggle theme" onClick={() => theme(!light)}>
+        <button
+          title="Toggle theme"
+          onClick={() => {
+            if (
+              !document.startViewTransition ||
+              matchMedia("(prefers-reduced-motion: reduce)").matches
+            )
+              theme((v) => !v);
+            else
+              document.startViewTransition(() =>
+                flushSync(() => theme((v) => !v)),
+              );
+          }}
+        >
           {light ? <Moon /> : <Sun />}
         </button>
       </header>

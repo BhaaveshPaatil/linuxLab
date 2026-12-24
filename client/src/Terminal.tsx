@@ -27,6 +27,7 @@ export function Console({
       shell = session.shell;
     const term = (session.term = new Terminal({
       convertEol: true,
+      drawBoldTextInBrightColors: false,
       fontFamily: '"JetBrains Mono Variable", monospace',
       lineHeight: 1.45,
       cursorBlink: true,
@@ -41,8 +42,12 @@ export function Console({
     }
     const observer = new ResizeObserver(resize);
     observer.observe(el);
-    document.fonts.ready.then(() => {
-      if (el.isConnected) resize();
+    document.fonts.load('15px "JetBrains Mono Variable"').then(() => {
+      if (!el.isConnected) return;
+      // Recalculate the cell size after the fallback font is replaced.
+      term.options.fontFamily =
+        '"JetBrains Mono Variable", ui-monospace, monospace';
+      resize();
     });
     let line = "",
       cursor = 0,
@@ -57,20 +62,25 @@ export function Console({
           : shell.cwd;
       term.write(color(32, "student@linuxlab") + ":" + color(34, dir) + "$ ");
     }
-    term.writeln(
-      color(33, "●  " + profiles[shell.disk.profile].label) +
-        "   " +
-        color(90, "/   LinuxLab simulation"),
-    );
-    term.writeln("");
-    term.writeln("Welcome to LinuxLab. Your sandbox is ready.");
-    term.writeln(
-      "Type " +
-        color(36, "help") +
-        " for commands or " +
-        color(36, "cat welcome.txt") +
-        " to start.\n",
-    );
+    if (el.clientWidth < 550) {
+      term.writeln(color(33, "●  " + profiles[shell.disk.profile].label));
+      term.writeln("Type " + color(36, "help") + " for commands.\n");
+    } else {
+      term.writeln(
+        color(33, "●  " + profiles[shell.disk.profile].label) +
+          "   " +
+          color(90, "/   LinuxLab simulation"),
+      );
+      term.writeln("");
+      term.writeln("Welcome to LinuxLab. Your sandbox is ready.");
+      term.writeln(
+        "Type " +
+          color(36, "help") +
+          " for commands or " +
+          color(36, "cat welcome.txt") +
+          " to start.\n",
+      );
+    }
     prompt();
     const back = (n: number) => (n ? "\x1b[" + n + "D" : "");
     function replace(next: string, pos = next.length) {
@@ -170,15 +180,15 @@ export function Console({
   useEffect(() => {
     const term = session.term!;
     term.options.theme = {
-      background: light ? "#fffaf8" : "#101216",
-      foreground: light ? "#202630" : "#dfe3ea",
-      cursor: light ? "#242936" : "#fafafa",
-      green: light ? "#08784e" : "#71dfad",
-      blue: light ? "#3257b8" : "#89afff",
-      yellow: light ? "#b54b13" : "#ff9866",
-      cyan: light ? "#00758a" : "#8bd9ff",
-      red: "#ea626b",
-      brightBlack: light ? "#657082" : "#949cae",
+      background: light ? "#fffcf4" : "#101216",
+      foreground: light ? "#382f23" : "#dfe3ea",
+      cursor: light ? "#704c19" : "#fafafa",
+      green: light ? "#246348" : "#71dfad",
+      blue: light ? "#485883" : "#89afff",
+      yellow: light ? "#885412" : "#ff9866",
+      cyan: light ? "#16666a" : "#8bd9ff",
+      red: light ? "#a63729" : "#ea626b",
+      brightBlack: light ? "#746855" : "#949cae",
     };
     term.options.fontSize = font;
     if (active) term.focus();

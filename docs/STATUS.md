@@ -23,3 +23,4 @@ Phase 3 added optional Gemini questions, local fallback, a rose and peach light 
 
 The initial release introduced the virtual disk and parser, connected the command engine to xterm.js, added local learning tools, and verified command behavior and key browser flows. See the Git history for subsequent changes.
 Follow-up work added separate Ubuntu and generic Linux sessions and a Vercel API function. Hosted behavior was tested locally with a mock provider. Live deployment is pending.
+The workspace now uses sliding environment and mode controls, warm ivory light mode and a reduced-motion-aware theme transition.

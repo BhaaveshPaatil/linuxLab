@@ -38,25 +38,34 @@ try {
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("Enter");
   await page.locator("code").nth(3).waitFor();
-  const profile = page.getByLabel("Linux environment");
-  await profile.selectOption("Linux");
+  const profile = page.getByRole("radiogroup", { name: "Linux environment" });
+  await profile.getByRole("radio", { name: "Linux" }).click();
   await page.locator("footer").filter({ hasText: "Generic Linux" }).waitFor();
   await type("cd demo");
   await page.getByText(/No such file/).waitFor();
-  await profile.selectOption("Ubuntu");
+  await profile.getByRole("radio", { name: "Ubuntu" }).click();
   await page.locator("footer").filter({ hasText: "demo" }).waitFor();
   await page.getByTitle("Close tab").last().click();
+  const practice = page.getByRole("radio", { name: "Practice" });
+  await practice.click();
+  await page.locator(".task").waitFor();
+  await practice.press("ArrowLeft");
+  assert.ok(await page.getByRole("radio", { name: "Explain" }).isChecked());
   await click("Restart shell");
   await type("cd demo");
   await page.locator("footer").filter({ hasText: "demo" }).waitFor();
   await click("New terminal");
   await page.getByTitle("Close tab").last().click();
   await click("Toggle theme");
+  await page.locator(".app.light").waitFor();
+  await page.waitForFunction(
+    () => !document.getAnimations().some((a) => a.animationName === "tear"),
+  );
   assert.equal(
     await page
       .locator("header")
       .evaluate((el) => getComputedStyle(el).backgroundColor),
-    "rgb(226, 201, 202)",
+    "rgb(255, 249, 237)",
   );
   await click("Toggle tutor");
   await click("Toggle tutor");
@@ -68,8 +77,27 @@ try {
   await page.getByText("Confirm").click();
   await type("cd demo");
   await page.getByText(/No such file/).waitFor();
-  await page.setViewportSize({ width: 390, height: 800 });
-  await page.waitForFunction(() => document.body.scrollWidth <= innerWidth);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(
+    await page
+      .locator(".slider")
+      .first()
+      .evaluate((el) => getComputedStyle(el).transitionDuration),
+    "0s",
+  );
+  await click("Toggle theme");
+  await page.locator(".app.light").waitFor({ state: "detached" });
+  for (const width of [1131, 851, 761, 430, 320, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.waitForFunction(() => document.body.scrollWidth <= innerWidth);
+    assert.ok(
+      await page
+        .locator(".segments label")
+        .evaluateAll((labels) =>
+          labels.every((el) => el.scrollWidth <= el.clientWidth),
+        ),
+    );
+  }
   const requests = [];
   await page.route("**/api/tutor", (route) => {
     if (route.request().method() === "GET")

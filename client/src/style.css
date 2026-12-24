@@ -19,36 +19,49 @@
   color-scheme: dark;
 }
 .light {
-  --bg: #fffaf8;
-  --panel: #fbf1ef;
-  --bar: #f6e6e3;
-  --border: #e2c9ca;
-  --text: #322426;
-  --dim: #705456;
-  --accent: #883d48;
-  --green: #08764b;
+  --bg: #fffcf4;
+  --panel: #f8f2e5;
+  --bar: #fffaf0;
+  --border: #ded1b8;
+  --text: #352d20;
+  --dim: #6d604c;
+  --accent: #885918;
+  --green: #286344;
   color-scheme: light;
 }
-.light header,
+.light header {
+  background: #fff9ed;
+  box-shadow: inset 0 1px #fff;
+}
 .light .avatar,
+.light .badge,
 .light .question {
-  background: #e2c9ca;
+  background: #eee2c8;
+  color: #644618;
 }
 .light .brand b,
 .light .on,
-.light .compose form button,
-.light .badge {
-  background: #d8a996;
-  color: #422625;
+.light .compose form button {
+  background: linear-gradient(125deg, #946b2e, #65421b);
+  color: #fff9ec;
+}
+.light .suggestions button,
+.light form {
+  background: linear-gradient(115deg, #fffdf7, #fef7e9);
+  box-shadow:
+    0 2px 5px #67471809,
+    inset 0 1px white;
 }
 .light .active {
-  box-shadow: inset 0 3px #d8a996;
+  box-shadow: inset 0 2px #b18844;
 }
 .light .active button:first-child svg {
   color: var(--accent);
 }
-.light button:hover {
-  background: #edd6d2;
+.light button:hover,
+.light .suggestions button:hover {
+  background: #ede2ca;
+  color: var(--text);
 }
 .tutor-note {
   font-size: 12px;
@@ -95,17 +108,175 @@ header {
   border-radius: 50%;
   box-shadow: 0 0 0 4px #59d9a417;
 }
-.select {
+.selectors {
+  display: flex;
+  gap: 12px;
   margin-left: 10px;
-  border: 1px solid var(--border);
-  padding: 7px 10px;
-  border-radius: 7px;
-  font-size: 13px;
 }
-select {
-  appearance: none;
+.segments {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  position: relative;
+  isolation: isolate;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 3px;
+  border-radius: 12px;
+  box-shadow: inset 0 1px 3px #0002;
+}
+.segments label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 13px;
+  color: var(--dim);
+  font-size: 12.5px;
+  font-weight: 550;
+  border-radius: 9px;
+  transition: color 0.18s;
+}
+.segments input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
   cursor: pointer;
-  background: var(--panel);
+  margin: 0;
+}
+.segments label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.segments label:hover,
+.segments label:has(:checked) {
+  color: var(--text);
+}
+.segments label:has(:checked) svg {
+  color: #ffaa7e;
+}
+.segments:last-child label:has(:checked) svg {
+  color: var(--accent);
+}
+.slider {
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc(50% - 3px);
+  background: linear-gradient(#373a45, #262932);
+  border-radius: 9px;
+  box-shadow:
+    0 2px 5px #0004,
+    inset 0 1px #ffffff25;
+  transition: transform 0.28s cubic-bezier(0.22, 0.85, 0.25, 1.12);
+}
+.segments[data-second="true"] .slider {
+  transform: translateX(100%);
+}
+.light .segments {
+  background: #efe6d3;
+  box-shadow: inset 0 1px 3px #6f502915;
+}
+.light .slider {
+  background: linear-gradient(120deg, #4c3924, #332619);
+  box-shadow:
+    0 2px 4px #5d411936,
+    inset 0 1px #957442;
+}
+.light .segments label:has(:checked) {
+  color: #fff9ed;
+}
+.light .segments label:has(:checked) svg {
+  color: #ebca89;
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: tear 0.29s steps(1, end) both;
+    mix-blend-mode: normal;
+    z-index: 2;
+  }
+  ::view-transition-new(root) {
+    animation: settle 0.29s steps(1, end) both;
+    mix-blend-mode: normal;
+  }
+  @keyframes tear {
+    0% {
+      clip-path: inset(0);
+    }
+    15% {
+      transform: translateX(5px);
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% 14%,
+        0 14%,
+        0 19%,
+        100% 19%,
+        100% 23%,
+        0 23%,
+        0 46%,
+        100% 46%,
+        100% 74%,
+        0 74%,
+        0 84%,
+        100% 84%,
+        100% 100%,
+        0 100%
+      );
+    }
+    40% {
+      transform: translateX(-9px);
+      clip-path: polygon(
+        0 7%,
+        100% 7%,
+        100% 9%,
+        0 9%,
+        0 35%,
+        100% 35%,
+        100% 40%,
+        0 40%,
+        0 67%,
+        100% 67%,
+        100% 70%,
+        0 70%
+      );
+    }
+    68% {
+      clip-path: inset(81% 0 18%);
+      transform: translateX(4px);
+    }
+    85%,
+    100% {
+      clip-path: inset(100% 0 0);
+    }
+  }
+  @keyframes settle {
+    0%,
+    30% {
+      filter: drop-shadow(2px 0 #eb855e);
+      transform: translateX(-2px);
+    }
+    45% {
+      transform: translateX(2px);
+    }
+    70%,
+    100% {
+      transform: none;
+      filter: none;
+    }
+  }
+  .segments:has(input:active) .slider {
+    filter: brightness(1.18);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slider,
+  .segments label,
+  button {
+    transition: none;
+  }
 }
 button {
   display: flex;
@@ -330,37 +501,55 @@ dialog {
   max-height: 92dvh;
   overflow-y: auto;
 }
-@media (max-width: 960px) {
+@media (max-width: 1130px) {
   header .wide,
   header .status,
   header .sep {
     display: none;
   }
 }
+@media (max-width: 850px) {
+  .segments label {
+    padding: 0 8px;
+  }
+  .selectors {
+    margin: 0;
+    gap: 8px;
+  }
+}
 @media (max-width: 760px) {
   header {
-    padding: 0 6px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    padding: 6px 10px 9px;
     gap: 3px !important;
-    height: 48px;
+    height: auto;
+  }
+  .selectors {
+    order: 1;
+    width: 100%;
+  }
+  .segments {
+    flex: 1;
+    min-width: 0;
+  }
+  .segments label {
+    padding: 0;
+    font-size: 12px;
+    gap: 4px;
+    height: 32px;
   }
   .brand {
     font-size: 15px;
   }
   .wide,
   header .sep,
-  .select svg,
-  .brand b,
   .badge {
     display: none;
   }
   .status {
     font-size: 11px;
     margin: 0 5px;
-  }
-  .select {
-    margin: 0;
-    padding: 4px;
-    font-size: 12px;
   }
   main {
     flex-direction: column;
@@ -402,12 +591,8 @@ dialog {
     display: none;
   }
 }
-@media (max-width: 380px) {
-  header .brand {
-    font-size: 0;
-    gap: 0;
-  }
-  header .brand b {
-    display: grid;
+@media (max-width: 420px) {
+  .segments svg {
+    display: none;
   }
 }
