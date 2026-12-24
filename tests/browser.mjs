@@ -48,7 +48,42 @@ try {
   await page.getByTitle("Close tab").last().click();
   const practice = page.getByRole("radio", { name: "Practice" });
   await practice.click();
-  await page.locator(".task").waitFor();
+  await page.locator(".exercise").waitFor();
+  await page.getByText("Focus terminal").click();
+  await type("mkdir -p ~/ops/logs");
+  assert.equal(await page.locator(".exercise .done").count(), 2);
+  await type("touch ~/ops/logs/today.log");
+  await page.getByText("Challenge completed").waitFor();
+  await page.getByText("Next challenge").click();
+  await page.getByText("Shift handover").waitFor();
+  await page.getByText("Browse all").click();
+  await page.getByText("Prepare a workspace").click();
+  await page.getByRole("radio", { name: "Lessons" }).click();
+  await page.getByText("Focus terminal").click();
+  await type("whoami > ~/user.txt");
+  await page.getByText("Lesson completed").waitFor();
+  await page.getByRole("radio", { name: "Interview" }).click();
+  await page.locator(".choice").first().click();
+  await page.getByText("Review this answer").waitFor();
+  await page.getByText("Next question").click();
+  await page
+    .locator(".choice")
+    .filter({ hasText: /^[ABC]\/var\/log$/ })
+    .click();
+  await page.getByText("Correct", { exact: true }).waitFor();
+  await click("Learning progress");
+  await page.getByText("1 correct · 1 incorrect").waitFor();
+  await page.getByText("8% of activities completed").waitFor();
+  await click("Close");
+  for (let i = 2; i < 16; i++) {
+    await page.getByText("Next question").click();
+    await page.locator(".choice").first().click();
+  }
+  await page.getByText("View results").click();
+  await page.getByText("Interview complete").waitFor();
+  await page.getByText("Start another round").click();
+  await page.getByText("Question 1 / 16").waitFor();
+  await practice.click();
   await practice.press("ArrowLeft");
   assert.ok(await page.getByRole("radio", { name: "Explain" }).isChecked());
   await click("Restart shell");
@@ -103,9 +138,29 @@ try {
     if (route.request().method() === "GET")
       return route.fulfill({ json: { enabled: true, model: "test-model" } });
     requests.push(route.request().postDataJSON());
+    if (requests.at(-1).question.startsWith("Create a Linux incident"))
+      return route.fulfill({
+        json: {
+          answer: JSON.stringify({
+            project: "nova",
+            report: "log",
+            mode: "600",
+          }),
+        },
+      });
     return route.fulfill({ json: { answer: "Gemini test reply" } });
   });
   await page.reload();
+  await click("Learning progress");
+  await page.getByText("8% of activities completed").waitFor();
+  await click("Close");
+  await click("Settings");
+  await page.getByText("Reset progress", { exact: true }).click();
+  await page.getByText("Confirm").click();
+  await click("Learning progress");
+  await page.getByText("0% of activities completed").waitFor();
+  await click("Close");
+  await page.locator(".xterm").click();
   await page
     .getByText("Gemini", { exact: true })
     .waitFor({ state: "attached" });
@@ -126,6 +181,16 @@ try {
   await ask("token=secret");
   await page.getByText(/Possible credential/).waitFor();
   assert.equal(requests.length, 2);
+  await practice.click();
+  await page.getByText("Browse all").click();
+  await page.getByText("Generate bonus with Gemini").click();
+  await page.getByText("Incident drill · nova").waitFor();
+  assert.deepEqual(Object.keys(requests[2]), ["question"]);
+  await page.getByText("Focus terminal").click();
+  await type("mkdir -p ~/drills/nova");
+  await type("grep ERROR /var/log/app.log > ~/drills/nova/log.txt");
+  await type("chmod 600 ~/drills/nova/log.txt");
+  await page.getByText("Challenge completed").waitFor();
   assert.deepEqual(errors, []);
   console.log("Browser checks passed");
 } finally {

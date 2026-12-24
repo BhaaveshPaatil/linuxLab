@@ -1,0 +1,261 @@
+[
+  {
+    "id": "identity",
+    "title": "Linux fundamentals",
+    "concept": "The shell runs commands as a particular user. whoami prints that account. Redirecting output with > creates or replaces a file.",
+    "scenario": "Engineers record the effective user when a deployment runs under the wrong account.",
+    "demo": "whoami",
+    "goal": "Save the current username in ~/user.txt.",
+    "solution": "whoami > ~/user.txt",
+    "rules": ["text user.txt student"],
+    "question": "Which command prints your effective username?",
+    "answer": "whoami",
+    "options": ["hostname", "whoami", "pwd"],
+    "reason": "whoami identifies the account. hostname identifies the machine and pwd prints a path."
+  },
+  {
+    "id": "paths",
+    "title": "Filesystem navigation",
+    "concept": "An absolute path starts at /. A relative path starts in the current directory. The shell expands ~ to your home.",
+    "scenario": "A deployment script should reach its workspace from any starting directory.",
+    "demo": "cd ~/Documents && pwd",
+    "goal": "Create ~/lab and enter it.",
+    "solution": "mkdir -p ~/lab && cd ~/lab",
+    "rules": ["directory lab", "cwd lab"],
+    "question": "Which path always starts from the root?",
+    "answer": "/var/log",
+    "options": ["var/log", "./var/log", "/var/log"],
+    "reason": "Only a leading slash anchors the path at the root. A leading dot means the current directory."
+  },
+  {
+    "id": "files",
+    "title": "File management",
+    "concept": "cp creates an independent copy. mv relocates an entry. Make a backup before you change a configuration.",
+    "scenario": "Keep the last known good version ready for rollback.",
+    "demo": "cat ~/welcome.txt",
+    "goal": "Copy the original welcome file to ~/backup.txt.",
+    "solution": "cp ~/welcome.txt ~/backup.txt",
+    "rules": [
+      "text backup.txt Welcome to LinuxLab!\nTry mkdir lab, then cd lab."
+    ],
+    "question": "Which operation preserves the original when making a backup?",
+    "answer": "cp source backup",
+    "options": ["cp source backup", "mv source backup", "touch backup"],
+    "reason": "cp reads the source and writes a separate copy. touch alone creates an empty file."
+  },
+  {
+    "id": "text",
+    "title": "Text processing",
+    "concept": "A pipe passes one program’s output to the next. cut selects a field using a delimiter. sort orders lines and uniq removes adjacent duplicates.",
+    "scenario": "Extract the distinct severity levels from an application log.",
+    "demo": "cut -d \" \" -f 1 /var/log/app.log",
+    "goal": "Save the sorted, distinct log levels in ~/levels.txt, one per line.",
+    "solution": "cut -d \" \" -f 1 /var/log/app.log | sort | uniq > ~/levels.txt",
+    "rules": ["text levels.txt ERROR\nINFO"],
+    "question": "Why is sort often placed before uniq?",
+    "answer": "To group matching lines",
+    "options": [
+      "To drop blank lines",
+      "To group matching lines",
+      "To count bytes"
+    ],
+    "reason": "uniq compares neighboring lines. Sorting brings separated repeats together."
+  },
+  {
+    "id": "permissions",
+    "title": "Users and permissions",
+    "concept": "A mode has digits for owner, group and others. Read is 4, write is 2 and execute is 1. Add the values for each group.",
+    "scenario": "Limit access to an operator’s private notes.",
+    "demo": "id && ls -l ~",
+    "goal": "Create ~/notes and give only its owner read and write access.",
+    "solution": "touch ~/notes && chmod 600 ~/notes",
+    "rules": ["file notes", "mode notes 600"],
+    "question": "What does mode 640 allow the group to do?",
+    "answer": "Read only",
+    "options": ["Read and write", "Execute only", "Read only"],
+    "reason": "The middle digit is 4, which grants read permission alone."
+  },
+  {
+    "id": "packages",
+    "title": "Package management",
+    "concept": "Package indexes describe available software. Installed packages are tracked separately. Inspect a sample inventory in /lab/packages.",
+    "scenario": "Before an upgrade, capture the installed web server version for rollback planning.",
+    "demo": "cat /lab/packages",
+    "goal": "Extract the nginx inventory line to ~/web-version.",
+    "solution": "grep nginx /lab/packages > ~/web-version",
+    "rules": ["text web-version nginx 1.24 installed"],
+    "question": "On Ubuntu, what does apt update refresh?",
+    "answer": "Package indexes",
+    "options": [
+      "Package indexes",
+      "All installed programs",
+      "Kernel boot options"
+    ],
+    "reason": "Refreshing metadata tells the package manager which versions are available. Upgrading is a separate operation."
+  },
+  {
+    "id": "services",
+    "title": "Processes and services",
+    "concept": "A process is a running program. A service manager supervises programs and tracks their state. /lab/services is a snapshot.",
+    "scenario": "An on-call engineer narrows an outage to an inactive service.",
+    "demo": "cat /lab/services",
+    "goal": "Write only the inactive service row to ~/outage.",
+    "solution": "grep inactive /lab/services > ~/outage",
+    "rules": ["text outage worker inactive"],
+    "question": "What does an active service state establish?",
+    "answer": "The manager considers it active",
+    "options": [
+      "Every request succeeds",
+      "The manager considers it active",
+      "All dependencies are healthy"
+    ],
+    "reason": "Service state is one signal. Verify application health separately with a functional check."
+  },
+  {
+    "id": "network",
+    "title": "Networking fundamentals",
+    "concept": "DNS maps names to addresses. A listening socket tells you which address and port a service has bound. Read the sample listeners.",
+    "scenario": "Identify a web service reachable only through loopback.",
+    "demo": "cat /lab/listeners",
+    "goal": "Save the loopback listener row to ~/local-only.",
+    "solution": "grep 127.0.0.1 /lab/listeners > ~/local-only",
+    "rules": ["text local-only 127.0.0.1:8080 web"],
+    "question": "A service binds only to 127.0.0.1. Where can clients connect directly?",
+    "answer": "On the same host",
+    "options": ["On any public host", "Only through DNS", "On the same host"],
+    "reason": "Loopback stays within the local network namespace. DNS alone cannot change a bind address."
+  },
+  {
+    "id": "storage",
+    "title": "Storage and memory",
+    "concept": "Persistent storage holds files while RAM holds active working data. du estimates usage for a path. This simulator reports file bytes.",
+    "scenario": "Find the full filesystem in a captured capacity report before deleting anything.",
+    "demo": "du /lab",
+    "goal": "Save the 100% full filesystem row from /lab/capacity to ~/full.",
+    "solution": "grep 100% /lab/capacity > ~/full",
+    "rules": ["text full /var 100%"],
+    "question": "Which tool normally reports free space per mounted filesystem?",
+    "answer": "df",
+    "options": ["df", "free", "pwd"],
+    "reason": "df reports filesystem capacity. free reports memory and du measures usage beneath paths."
+  },
+  {
+    "id": "shell",
+    "title": "Shell scripting",
+    "concept": "export sets a variable in this shell. Double quotes allow expansion. Single quotes keep a dollar sign literal. Use separate lines here.",
+    "scenario": "Build a release label from an environment variable in a pipeline.",
+    "demo": "printenv USER",
+    "goal": "Set STAGE to staging and write its value to ~/stage.",
+    "solution": "export STAGE=staging\necho \"$STAGE\" > ~/stage",
+    "rules": ["env STAGE staging", "text stage staging"],
+    "question": "Which expression expands a variable and keeps its value together?",
+    "answer": "\"$STAGE\"",
+    "options": ["'$STAGE'", "\"$STAGE\"", "STAGE"],
+    "reason": "Double quotes permit expansion while protecting whitespace. Single quotes prevent expansion."
+  },
+  {
+    "id": "logs",
+    "title": "Log analysis",
+    "concept": "grep selects matching lines. Its exit status is 1 when there are no matches. Use a specific severity to reduce noise.",
+    "scenario": "Attach just the error events to an incident report.",
+    "demo": "tail -n 3 /var/log/app.log",
+    "goal": "Extract the ERROR line into ~/errors.log.",
+    "solution": "grep ERROR /var/log/app.log > ~/errors.log",
+    "rules": ["text errors.log ERROR Missing config"],
+    "question": "What does grep exit status 1 usually mean?",
+    "answer": "No matching lines",
+    "options": ["Permission denied", "One matching line", "No matching lines"],
+    "reason": "A match yields status 0. No matches yields 1. A read or syntax error is a different failure."
+  },
+  {
+    "id": "admin",
+    "title": "System administration",
+    "concept": "System metadata lives under /etc. The hostname identifies the machine while os-release describes the distribution.",
+    "scenario": "Identify a host before recording maintenance work.",
+    "demo": "cat /etc/os-release",
+    "goal": "Create ~/inventory and save the hostname in ~/inventory/host.",
+    "solution": "mkdir -p ~/inventory && hostname > ~/inventory/host",
+    "rules": ["directory inventory", "text inventory/host linuxlab"],
+    "question": "Which file describes the installed Linux distribution?",
+    "answer": "/etc/os-release",
+    "options": ["/etc/os-release", "/etc/hostname", "/var/log/app.log"],
+    "reason": "os-release records the distribution identity. uname describes the kernel."
+  },
+  {
+    "id": "debug",
+    "title": "Troubleshooting",
+    "concept": "Read the symptom, inspect the evidence, and test a small fix. A missing configuration can trigger a fallback to defaults.",
+    "scenario": "Reconstruct a missing setting in a scratch directory before touching production.",
+    "demo": "grep ERROR /var/log/app.log",
+    "goal": "Create ~/app.conf containing port=8080 and set mode 640.",
+    "solution": "echo port=8080 > ~/app.conf && chmod 640 ~/app.conf",
+    "rules": ["text app.conf port=8080", "mode app.conf 640"],
+    "question": "What should you check first after a failed configuration change?",
+    "answer": "The error log and changed settings",
+    "options": [
+      "Whether deleting all logs helps",
+      "The error log and changed settings",
+      "Whether granting everyone write access helps"
+    ],
+    "reason": "Reading the error and comparing the change narrows the cause before further changes."
+  },
+  {
+    "id": "ssh",
+    "title": "EC2 and SSH",
+    "concept": "SSH authenticates the server using a host key and the user using credentials. Practice permissions with an empty dummy file only.",
+    "scenario": "Prepare a private key file with restrictive permissions before an EC2 login. No real server or credential is used.",
+    "demo": "ls -la ~",
+    "goal": "Create ~/.ssh with mode 700 and an empty ~/.ssh/demo.pem with mode 400. Never paste a key.",
+    "solution": "mkdir -p ~/.ssh && chmod 700 ~/.ssh && touch ~/.ssh/demo.pem && chmod 400 ~/.ssh/demo.pem",
+    "rules": [
+      "directory .ssh",
+      "mode .ssh 700",
+      "empty .ssh/demo.pem",
+      "mode .ssh/demo.pem 400"
+    ],
+    "question": "What should you do if an SSH host key unexpectedly changes?",
+    "answer": "Verify its fingerprint through a trusted channel",
+    "options": [
+      "Ignore the warning",
+      "Share the private key",
+      "Verify its fingerprint through a trusted channel"
+    ],
+    "reason": "Verify the server identity before connecting. A replacement instance can change keys, as can interception."
+  },
+  {
+    "id": "devops",
+    "title": "DevOps releases",
+    "concept": "A release directory groups the files for a specific version. Keeping a manifest makes deployments easier to audit.",
+    "scenario": "Stage a versioned build before switching production traffic.",
+    "demo": "ls ~/projects",
+    "goal": "Create ~/projects/v1 and write build=1 into its manifest file.",
+    "solution": "mkdir -p ~/projects/v1 && echo build=1 > ~/projects/v1/manifest",
+    "rules": ["directory projects/v1", "text projects/v1/manifest build=1"],
+    "question": "Why keep a previous release directory?",
+    "answer": "To support rollback",
+    "options": [
+      "To support rollback",
+      "To double runtime memory",
+      "To disable monitoring"
+    ],
+    "reason": "Preserving the previous build can shorten recovery when a new release fails."
+  },
+  {
+    "id": "review",
+    "title": "Interview preparation",
+    "concept": "Explain a pipeline by tracing the input, each transformation and the output. wc -l counts newline characters.",
+    "scenario": "Summarize incident frequency without sending the whole log to a teammate.",
+    "demo": "grep INFO /var/log/app.log",
+    "goal": "Save the number of INFO lines in ~/count.txt.",
+    "solution": "grep INFO /var/log/app.log | wc -l > ~/count.txt",
+    "rules": ["text count.txt 2"],
+    "question": "How do you count matching lines without saving an intermediate file?",
+    "answer": "grep INFO app.log | wc -l",
+    "options": [
+      "grep INFO app.log > wc",
+      "grep INFO app.log | wc -l",
+      "wc -c app.log"
+    ],
+    "reason": "A pipe sends selected lines into wc -l. Redirection to wc would write a file named wc."
+  }
+]

@@ -1,0 +1,505 @@
+import { useState, useEffect, useRef } from "react";
+import {
+  Check,
+  Circle,
+  ArrowRight,
+  List,
+  ChevronLeft,
+  ChevronRight,
+  Trophy,
+} from "lucide-react";
+import { guide, type Shell } from "../simulator/shell";
+import {
+  lessons,
+  challenges,
+  assess,
+  empty,
+  restore,
+  update,
+  summary,
+  streak,
+  key,
+  type Mode,
+  type Stats,
+  type Activity,
+} from "./engine";
+import "./learning.css";
+import { bonusTask, requestBonus } from "./bonus";
+
+function readStats() {
+  try {
+    return restore(localStorage.getItem(key), localStorage.getItem("practice"));
+  } catch {
+    return empty();
+  }
+}
+export function useLearning() {
+  const [stats, save] = useState(readStats);
+  const [mode, setMode] = useState<Mode>("Explain");
+  const [context, setContext] = useState<Activity>();
+  const first = (set: Activity[]) =>
+    Math.max(
+      0,
+      set.findIndex((a) => !stats.completed.includes(a.id)),
+    );
+  const [lesson, setLesson] = useState(() => first(lessons));
+  const [challenge, setChallenge] = useState(() => first(challenges));
+  const [warning, warn] = useState(false);
+  const [round, setRound] = useState<string[]>([]);
+  const active = useRef(0);
+  const [bonus, setBonus] = useState<ReturnType<typeof bonusTask>>();
+  const items =
+    mode === "Lessons" ? lessons : bonus ? [...challenges, bonus] : challenges;
+  const index = mode === "Lessons" ? lesson : challenge;
+  const task =
+    mode === "Lessons" || mode === "Practice" ? items[index] : undefined;
+  function choose(value: Mode, keepTask = false) {
+    setContext(keepTask ? task : undefined);
+    setMode(value);
+  }
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(stats));
+      localStorage.removeItem("practice");
+    } catch {
+      warn(true);
+    }
+  }, [stats]);
+  useEffect(() => {
+    function mark() {
+      active.current = Date.now();
+    }
+    window.addEventListener("pointerdown", mark);
+    window.addEventListener("keydown", mark);
+    const timer = setInterval(() => {
+      if (
+        document.visibilityState === "visible" &&
+        Date.now() - active.current < 60000
+      )
+        save((s) => ({ ...s, seconds: s.seconds + 5 }));
+    }, 5000);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("pointerdown", mark);
+      window.removeEventListener("keydown", mark);
+    };
+  }, []);
+  function answer(choice: string) {
+    const q = lessons[round.length];
+    if (!q) return;
+    setRound([...round, choice]);
+    save((s) =>
+      update(s, { answer: { id: q.id, correct: choice === q.answer } }),
+    );
+  }
+  function validate(shell: Shell, manual = false) {
+    const completed =
+      task && assess(task, shell).every((c) => c.met) ? task.id : undefined;
+    save((s) =>
+      update(s, { commands: manual ? [] : shell.successful, completed }),
+    );
+  }
+  function clear() {
+    setBonus(undefined);
+    save(empty());
+    active.current = 0;
+    setRound([]);
+    choose("Explain");
+    setLesson(0);
+    setChallenge(0);
+  }
+  return {
+    stats,
+    mode,
+    choose,
+    items,
+    index,
+    task,
+    tutorTask: task ?? context,
+    validate,
+    addBonus: (item: ReturnType<typeof bonusTask>) => {
+      setBonus(item);
+      setChallenge(challenges.length);
+    },
+    warning,
+    clear,
+    round,
+    answer,
+    retry: () => setRound([]),
+    jump: mode === "Lessons" ? setLesson : setChallenge,
+  };
+}
+type Learning = ReturnType<typeof useLearning>;
+
+export function Study({
+  learning: l,
+  gemini,
+  shell,
+  focus,
+}: {
+  learning: Learning;
+  gemini: boolean;
+  shell: Shell;
+  focus: () => void;
+}) {
+  const [list, setList] = useState(false);
+  const [generation, setGeneration] = useState("");
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
+  async function generate() {
+    const controller = new AbortController();
+    pending.current = controller;
+    setGeneration("Generating…");
+    try {
+      const response = await fetch("/api/tutor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: requestBonus }),
+        signal: AbortSignal.any([
+          controller.signal,
+          AbortSignal.timeout(23000),
+        ]),
+      });
+      if (!response.ok) throw Error();
+      const item = bonusTask((await response.json()).answer);
+      if (controller.signal.aborted) return;
+      l.addBonus(item);
+      setList(false);
+      setGeneration("");
+    } catch {
+      if (!controller.signal.aborted)
+        setGeneration(
+          "Could not generate a drill. Try a built-in challenge or retry later.",
+        );
+    }
+  }
+  const [checked, check] = useState(false);
+  const a = l.task!;
+  const checks = assess(a, shell);
+  const passed = checks.filter((c) => c.met).length;
+  const complete = l.stats.completed.includes(a.id);
+  const score = Math.round((passed / checks.length) * 100);
+  const title = l.mode === "Lessons" ? "Lesson" : "Challenge";
+  const position = l.index + 1;
+  if (list)
+    return (
+      <div className="study">
+        <button
+          onClick={() => {
+            pending.current?.abort();
+            setGeneration("");
+            setList(false);
+          }}
+        >
+          <ChevronLeft />
+          Back to activity
+        </button>
+        <h2>{title} library</h2>
+        {l.mode === "Practice" && gemini && (
+          <>
+            <button
+              className="primary"
+              disabled={generation === "Generating…"}
+              onClick={generate}
+            >
+              Generate bonus with Gemini
+            </button>
+            <p role="status">
+              {generation ||
+                "One optional drill at a time. Only a fixed prompt goes to Google."}
+            </p>
+          </>
+        )}
+        {l.items.map((item, i) => (
+          <button
+            key={item.id}
+            className="library-row"
+            disabled={generation === "Generating…"}
+            aria-current={l.index === i}
+            onClick={() => {
+              l.jump(i);
+              setList(false);
+            }}
+          >
+            <span>{String(i + 1).padStart(2, "0")}</span>
+            {item.title}
+            {l.stats.completed.includes(item.id) ? (
+              <Check className="done" aria-label="Completed" />
+            ) : (
+              <ChevronRight />
+            )}
+          </button>
+        ))}
+      </div>
+    );
+  return (
+    <div className="study">
+      <div className="study-row">
+        <span>
+          {title} {position} / {l.items.length}
+        </span>
+        <button onClick={() => setList(true)}>
+          <List />
+          Browse all
+        </button>
+      </div>
+      <h2>{a.title}</h2>
+      {"concept" in a ? (
+        <>
+          <p>{a.concept}</p>
+          <h3>Try this in the terminal</h3>
+          <code>{a.demo}</code>
+        </>
+      ) : (
+        <span className="level">{a.difficulty}</span>
+      )}
+      <p>{a.scenario}</p>
+      <section className="exercise">
+        <div className="study-row">
+          <strong>Your task</strong>
+          <span>
+            {"difficulty" in a
+              ? score + " / 100"
+              : passed + " of " + checks.length}
+          </span>
+        </div>
+        <p>{a.goal}</p>
+        <div aria-live="polite">
+          {checks.map((c) => (
+            <div className={"criterion " + (c.met ? "done" : "")} key={c.label}>
+              {c.met ? <Check /> : <Circle />}
+              {c.label}
+            </div>
+          ))}
+          {complete && (
+            <strong className="done award">
+              <Trophy size={16} />
+              {title} completed{score !== 100 ? " previously" : ""}
+            </strong>
+          )}
+          {checked && score !== 100 && (
+            <p>Still needed — {checks.find((c) => !c.met)?.label}</p>
+          )}
+        </div>
+        <div className="study-row">
+          <button
+            onClick={() => {
+              check(true);
+              l.validate(shell, true);
+              focus();
+            }}
+          >
+            Check work
+          </button>
+          <button onClick={focus}>
+            Focus terminal <ArrowRight />
+          </button>
+        </div>
+      </section>
+      {"hint" in a && (
+        <details>
+          <summary>Hint</summary>
+          <p>{a.hint}</p>
+        </details>
+      )}
+      <details>
+        <summary>Worked solution</summary>
+        <p>Run one line at a time. Redirection can replace a file.</p>
+        <code>{a.solution}</code>
+        {"hint" in a && <p>{a.reason}</p>}
+      </details>
+      {"question" in a && (
+        <details>
+          <summary>Interview question</summary>
+          <p>{a.question}</p>
+          <details>
+            <summary>Review answer</summary>
+            <p>
+              {a.answer}. {a.reason}
+            </p>
+          </details>
+        </details>
+      )}
+      <div className="study-row study-nav">
+        <button disabled={l.index === 0} onClick={() => l.jump(l.index - 1)}>
+          <ChevronLeft />
+          Previous
+        </button>
+        {position < l.items.length ? (
+          <button className="primary" onClick={() => l.jump(position)}>
+            Next {title.toLowerCase()}
+            <ArrowRight />
+          </button>
+        ) : (
+          <button
+            className="primary"
+            onClick={() =>
+              l.choose(l.mode === "Lessons" ? "Practice" : "Interview")
+            }
+          >
+            {l.mode === "Lessons" ? "Practice" : "Interview"} <ArrowRight />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function Interview({ learning: l }: { learning: Learning }) {
+  const [index, move] = useState(Math.min(l.round.length, lessons.length));
+  const current = lessons[index];
+  const selection = l.round[index];
+  const score = l.round.filter(
+    (choice, i) => choice === lessons[i].answer,
+  ).length;
+  if (!current)
+    return (
+      <div className="study">
+        <Trophy className="done" />
+        <h2>Interview complete</h2>
+        <p>
+          {score} correct out of {lessons.length}
+        </p>
+        {lessons.map(
+          (q, i) =>
+            l.round[i] !== q.answer && (
+              <details key={q.id}>
+                <summary>{q.title}</summary>
+                <p>{q.question}</p>
+                <strong>{q.answer}</strong>
+                <p>{q.reason}</p>
+              </details>
+            ),
+        )}
+        <button
+          className="primary"
+          onClick={() => {
+            l.retry();
+            move(0);
+          }}
+        >
+          Start another round
+        </button>
+      </div>
+    );
+  return (
+    <div className="study" key={index}>
+      <div className="study-row">
+        Question {index + 1} / {lessons.length}
+        <span>{score} correct</span>
+      </div>
+      <progress max={lessons.length} value={l.round.length} />
+      <p>{current.title}</p>
+      <h2>{current.question}</h2>
+      {current.options.map((choice, i) => (
+        <button
+          className={
+            "choice " +
+            (selection
+              ? choice === current.answer
+                ? "correct"
+                : choice === selection
+                  ? "wrong"
+                  : ""
+              : "")
+          }
+          key={choice}
+          disabled={!!selection}
+          onClick={() => l.answer(choice)}
+        >
+          <span>{"ABC"[i]}</span>
+          {choice}
+        </button>
+      ))}
+      {selection && (
+        <div role="status">
+          <strong>
+            {selection === current.answer ? "Correct" : "Review this answer"}
+          </strong>
+          <p>
+            {current.answer}. {current.reason}
+          </p>
+          <button className="primary" onClick={() => move(index + 1)}>
+            {index + 1 === lessons.length ? "View results" : "Next question"}
+            <ArrowRight />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function Dashboard({ learning: l }: { learning: Learning }) {
+  const { stats: s } = l;
+  const { right, wrong, weak, lessonCount, challengeCount, percent } =
+    summary(s);
+  const minutes = Math.floor(s.seconds / 60);
+  return (
+    <div className="dashboard">
+      <h2>{percent}% of activities completed</h2>
+      <progress
+        value={lessonCount + challengeCount}
+        max={lessons.length + challenges.length}
+      />
+      <div className="metrics">
+        {Object.entries({
+          Lessons: lessonCount + " / " + lessons.length,
+          Challenges: challengeCount + " / " + challenges.length,
+          Commands: s.commands.length + " / " + Object.keys(guide).length,
+          "Practice streak": streak(s.days) + " days",
+          "Active time": minutes + "m " + (s.seconds % 60) + "s",
+          "Interview accuracy":
+            right + wrong
+              ? Math.round((100 * right) / (right + wrong)) + "%"
+              : "—",
+        }).map(([name, value]) => (
+          <div key={name}>
+            <small>{name}</small>
+            <strong>{value}</strong>
+          </div>
+        ))}
+      </div>
+      <h3>Interview history</h3>
+      <p>
+        {right} correct · {wrong} incorrect
+      </p>
+      {s.completed.some((id) => id.startsWith("bonus-")) && (
+        <p>
+          Bonus drills completed ·{" "}
+          {s.completed.filter((id) => id.startsWith("bonus-")).length}
+        </p>
+      )}
+      <h3>Topics to review</h3>
+      <p>
+        {weak.length
+          ? weak.map((q) => q.title).join(" · ")
+          : right + wrong
+            ? "No topics with more misses than correct answers."
+            : "Answer interview questions to identify weak topics."}
+      </p>
+      <details>
+        <summary>Completed activities</summary>
+        {[...lessons, ...challenges]
+          .filter((t) => s.completed.includes(t.id))
+          .map((t) => (
+            <div className="criterion done" key={t.id}>
+              <Check />
+              {t.title}
+            </div>
+          ))}
+        {!s.completed.length && <p>Try your first lesson.</p>}
+      </details>
+      <details>
+        <summary>Commands practised</summary>
+        <p>
+          {s.commands.join(", ") || "Run a command in the terminal to begin."}
+        </p>
+      </details>
+      {l.warning && (
+        <p>
+          Local storage is unavailable. Progress is limited to this session.
+        </p>
+      )}
+    </div>
+  );
+}

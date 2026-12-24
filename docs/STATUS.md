@@ -1,23 +1,25 @@
 # Implementation status
 
-## Phases 1 through 3
+## Phases 1 through 4
 
 - [x] React, TypeScript, Vite, Tailwind and xterm.js workspace
 - [x] Independent terminal tabs, history, completion, clear, restart and factory reset
 - [x] Resizable desktop split, collapsible panes, fullscreen workspace, light and dark themes, font controls
 - [x] In-memory filesystem, basic permissions, 54 commands, quoting, variables, filename patterns, pipelines, redirection and chaining
-- [x] Offline command reference, automatic explanations, five-step practice and local command tracking
+- [x] Offline command reference, automatic explanations, local command tracking and state-based practice
 - [x] Command tests and Chrome smoke test
 - [x] Phase 3 · Local Express Gemini API, contextual questions, error summaries, per-conversation caching and rate limits
-- [ ] Phase 4 · Guided lessons, challenge validation, interviews and detailed progress
+- [x] Phase 4 · 16 guided lessons, eight challenges, optional Gemini bonus drills, interview rounds and local progress dashboard
 - [ ] Phase 5 · Packages, processes, services, networking and scripts
 - [ ] Phase 6 · Authenticated SSH with host verification, isolation and deployment
 
 ## Scope
 
-This is a teaching simulator with a subset of Bash and Linux command options. It has no real shell, network access from commands or live SSH. Outputs such as system identity are simulated. File permissions are simplified. There is no full POSIX access control, interactive stdin, job control or regular expression support in grep. Use files or pipes for input. Variables expand before a line runs. A command error can stop the rest of a chain. Practice checks the requested command text. Progress counts the first command of successful lines.
+This is a teaching simulator with a subset of Bash and Linux command options. It has no real shell, network access from commands or live SSH. Outputs such as system identity are simulated. File permissions are simplified. There is no full POSIX access control, interactive stdin, job control or regular expression support in grep. Use files or pipes for input. Variables expand before a line runs. A command error can stop the rest of a chain. Practice checks the resulting filesystem, working directory and environment variables. Successful commands in chains and pipelines count individually. Advanced modules use static reports under `/lab` pending Phase 5.
 
 ## Implementation history
+
+Phase 4 added JSON learning content, automatic checklist validation, interview review and a dashboard. The learning tests execute every built-in solution on both profiles. Browser tests cover saved progress, reset, a complete interview and a bonus drill with mocked Gemini responses.
 
 Phase 3 added optional Gemini questions, local fallback, a rose and peach light theme, and mock-provider tests. Automatic explanations use the offline guide. Free-form answers require a working Google AI Studio key.
 

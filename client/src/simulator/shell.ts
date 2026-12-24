@@ -87,6 +87,7 @@ function fail(message: string): never {
 export class Shell {
   cwd = home;
   history: string[] = [];
+  successful: string[] = [];
   disk: Disk;
   status = 0;
   env: Record<string, string> = {
@@ -114,6 +115,7 @@ export class Shell {
     }
   }
   run(line: string) {
+    this.successful = [];
     let output = "",
       clear = false,
       command = "";
@@ -178,6 +180,7 @@ export class Shell {
             output = "";
           }
           if (dest) this.disk.write(dest, data, append);
+          if (!this.status) this.successful.push(command);
           input = dest ? "" : data;
           if (next !== "|") {
             output += input;

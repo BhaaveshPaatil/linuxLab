@@ -33,13 +33,9 @@ import { Disk, profiles, type Profile } from "./simulator/filesystem";
 import { Console, type Session } from "./Terminal";
 
 const make = (id: number, shell = new Shell()): Session => ({ id, shell });
-const tasks = [
-  ["Print your current directory", "pwd"],
-  ["List the files in your home directory", "ls"],
-  ["Read the welcome file", "cat welcome.txt"],
-  ["Create a directory named lab", "mkdir lab"],
-  ["Move into your new directory", "cd lab"],
-];
+import { useLearning, Study, Interview, Dashboard } from "./learning/Learning";
+import type { Mode } from "./learning/engine";
+import { GraduationCap, MessagesSquare } from "lucide-react";
 import { useTutor } from "./useTutor";
 import { flushSync } from "react-dom";
 import type { LucideIcon } from "lucide-react";
@@ -51,7 +47,7 @@ function Segments<T extends string>({
   onChange,
 }: {
   label: string;
-  items: [[T, LucideIcon], [T, LucideIcon]];
+  items: [T, LucideIcon][];
   value: T;
   onChange: (value: T) => void;
 }) {
@@ -60,9 +56,21 @@ function Segments<T extends string>({
       className="segments"
       role="radiogroup"
       aria-label={label}
-      data-second={value === items[1][0]}
+      style={{
+        gridTemplateColumns: "repeat(" + items.length + ", minmax(0,1fr))",
+      }}
     >
-      <span aria-hidden="true" className="slider" />
+      <span
+        aria-hidden="true"
+        className="slider"
+        style={{
+          width: "calc((100% - 6px) / " + items.length + ")",
+          transform:
+            "translateX(" +
+            items.findIndex(([name]) => name === value) * 100 +
+            "%)",
+        }}
+      />
       {items.map(([name, Icon]) => (
         <label key={name}>
           <input
@@ -91,18 +99,8 @@ function App() {
   const [pane, show] = useState("both"),
     [width, split] = useState(35);
   const [query, edit] = useState("");
-  const [progress, save] = useState<string[]>(() => {
-    try {
-      const data = JSON.parse(localStorage.getItem("practice") || "[]");
-      return Array.isArray(data)
-        ? data.filter((c) => Object.hasOwn(guide, c))
-        : [];
-    } catch {
-      return [];
-    }
-  });
-  const [practice, mode] = useState(false),
-    [step, advance] = useState(0);
+  const learning = useLearning();
+  const { mode, task, stats, tutorTask } = learning;
   const [modal, open] = useState("");
   const {
     messages,
@@ -112,21 +110,13 @@ function App() {
     reset,
     busy,
     ask: askTutor,
-  } = useTutor(
-    id,
-    profiles[tab.shell.disk.profile].label,
-    practice ? tasks[step]?.[0] : undefined,
-  );
+  } = useTutor(id, profiles[tab.shell.disk.profile].label, tutorTask?.goal);
   const end = useRef<HTMLDivElement>(null),
     workspace = useRef<HTMLElement>(null);
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
   }, [messages]);
-  useEffect(() => {
-    try {
-      localStorage.setItem("practice", JSON.stringify(progress));
-    } catch {}
-  }, [progress]);
+
   function addTab(profile: Profile) {
     const next = make(++seq.current, new Shell(new Disk(profile)));
     setTabs([...tabs, next]);
@@ -144,21 +134,7 @@ function App() {
   function submit(line: string, output: string, status: number) {
     record(line, status, output, tab.shell.cwd);
     const c = line.trim().split(/\s/)[0];
-    if (!status && Object.hasOwn(guide, c))
-      save((old) => (old.includes(c) ? old : [...old, c]));
-    if (practice && tasks[step] && !status && line.trim() === tasks[step][1]) {
-      advance(step + 1);
-      chat((m) => [
-        ...m,
-        {
-          cmd: line,
-          text:
-            "Correct! " +
-            (tasks[step + 1]?.[0] || "You completed the navigation exercise."),
-        },
-      ]);
-      return;
-    }
+    learning.validate(tab.shell);
     if (auto)
       chat((m) => [
         ...m,
@@ -188,8 +164,10 @@ function App() {
           ? guide.mkdir
           : /file/i.test(q)
             ? guide.touch
-            : /hint/i.test(q) && tasks[step]
-              ? "Try " + tasks[step][1]
+            : /hint/i.test(q) && tutorTask
+              ? "hint" in tutorTask
+                ? tutorTask.hint
+                : tutorTask.demo
               : "My offline guide covers commands, pipes, files and directories. Ask about a command like ls or grep.";
     void askTutor(q.trim(), text);
     edit("");
@@ -225,16 +203,17 @@ function App() {
               else addTab(profile);
             }}
           />
-          <Segments
+          <Segments<Mode>
             label="Learning mode"
             items={[
               ["Explain", BookOpen],
               ["Practice", Target],
+              ["Lessons", GraduationCap],
+              ["Interview", MessagesSquare],
             ]}
-            value={practice ? "Practice" : "Explain"}
+            value={mode}
             onChange={(value) => {
-              mode(value === "Practice");
-              advance(0);
+              learning.choose(value);
               show("both");
             }}
           />
@@ -243,7 +222,7 @@ function App() {
         <button title="Learning progress" onClick={() => open("Progress")}>
           <ChartNoAxesColumn size={17} />
           <span className="wide">
-            {progress.length} / {total} commands
+            {stats.commands.length} / {total} commands
           </span>
         </button>
         <button title="Settings" onClick={() => open("Settings")}>
@@ -371,24 +350,46 @@ function App() {
         />
         <aside style={{ width: width + "%" }} className="flex flex-col">
           <div className="bar flex items-center gap-1 px-3">
-            <Sparkles className="purple" size={18} />
-            <strong className="ml-1">AI Tutor</strong>
-            <span
-              className="badge"
-              title={model || "Open Settings to configure Gemini"}
-            >
-              {model ? "Gemini" : "Offline guide"}
-            </span>
-            <div className="grow" />
-            <button
-              title="New conversation"
-              onClick={() => {
-                reset();
-                edit("");
-              }}
-            >
-              <SquarePen />
-            </button>
+            {mode !== "Explain" ? (
+              <>
+                <GraduationCap className="purple" size={18} />
+                <strong className="ml-1">
+                  {mode === "Lessons"
+                    ? "Guided lessons"
+                    : mode === "Practice"
+                      ? "Practical challenges"
+                      : "Interview"}
+                </strong>
+                <div className="grow" />
+                <button
+                  title="Open tutor"
+                  onClick={() => learning.choose("Explain", true)}
+                >
+                  <Sparkles />
+                </button>
+              </>
+            ) : (
+              <>
+                <Sparkles className="purple" size={18} />
+                <strong className="ml-1">AI Tutor</strong>
+                <span
+                  className="badge"
+                  title={model || "Open Settings to configure Gemini"}
+                >
+                  {model ? "Gemini" : "Offline guide"}
+                </span>
+                <div className="grow" />
+                <button
+                  title="New conversation"
+                  onClick={() => {
+                    reset();
+                    edit("");
+                  }}
+                >
+                  <SquarePen />
+                </button>
+              </>
+            )}
             <button
               title="Toggle terminal"
               onClick={() => show(pane === "tutor" ? "both" : "tutor")}
@@ -396,96 +397,109 @@ function App() {
               <PanelLeft />
             </button>
           </div>
-          <div className="feed grow overflow-y-auto">
-            <div className="flex gap-3">
-              <div className="avatar">
-                <Sparkles size={19} />
-              </div>
-              <div>
-                <strong>LinuxLab Tutor</strong>
-                <p>
-                  {model
-                    ? "Ask me about Linux or your last command. I can help explain errors and suggest a next step."
-                    : "I’ll explain commands locally. Ask about a Linux command below, or open Settings to connect Gemini."}
-                </p>
-                {!messages.length && (
-                  <div className="suggestions">
-                    {[
-                      "What does ls -la do?",
-                      "How do I create a directory?",
-                      "How do pipes work?",
-                    ].map((q) => (
-                      <button key={q} onClick={() => ask(q)}>
-                        {q}
-                        <ArrowUpRight />
-                      </button>
-                    ))}
+          {task ? (
+            <Study
+              gemini={Boolean(model)}
+              key={id + task.id}
+              learning={learning}
+              shell={tab.shell}
+              focus={() => {
+                show("both");
+                requestAnimationFrame(() => tab.term?.focus());
+              }}
+            />
+          ) : mode === "Interview" ? (
+            <Interview learning={learning} />
+          ) : (
+            <>
+              <div className="feed grow overflow-y-auto">
+                <div className="flex gap-3">
+                  <div className="avatar">
+                    <Sparkles size={19} />
+                  </div>
+                  <div>
+                    <strong>LinuxLab Tutor</strong>
+                    <p>
+                      {model
+                        ? "Ask me about Linux or your last command. I can help explain errors and suggest a next step."
+                        : "I’ll explain commands locally. Ask about a Linux command below, or open Settings to connect Gemini."}
+                    </p>
+                    {!messages.length && (
+                      <div className="suggestions">
+                        {[
+                          "What does ls -la do?",
+                          "How do I create a directory?",
+                          "How do pipes work?",
+                        ].map((q) => (
+                          <button key={q} onClick={() => ask(q)}>
+                            {q}
+                            <ArrowUpRight />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                {messages.map((m, i) => (
+                  <div key={i} className={m.user ? "question" : "answer"}>
+                    {m.source && <div className="tutor-note">{m.source}</div>}
+                    {m.cmd && <code>$ {m.cmd}</code>}
+                    {m.text}
+                  </div>
+                ))}
+                {busy && (
+                  <div role="status" className="tutor-note">
+                    Asking Gemini…
                   </div>
                 )}
+                <div ref={end} />
               </div>
-            </div>
-            {messages.map((m, i) => (
-              <div key={i} className={m.user ? "question" : "answer"}>
-                {m.source && <div className="tutor-note">{m.source}</div>}
-                {m.cmd && <code>$ {m.cmd}</code>}
-                {m.text}
+              <div className="compose">
+                {model && (
+                  <div className="tutor-note">
+                    Questions, recent chat and command summaries go to Google.
+                    Leave out secrets.
+                  </div>
+                )}
+                <button
+                  role="switch"
+                  aria-checked={auto}
+                  onClick={() => toggle(!auto)}
+                >
+                  <span className={"switch " + (auto ? "on" : "")} />
+                  Auto-explain commands
+                </button>
+                <form
+                  className="flex items-center"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    ask(query);
+                  }}
+                >
+                  <input
+                    className="grow min-w-0"
+                    placeholder="Ask about a command…"
+                    aria-label="Tutor question"
+                    maxLength={1500}
+                    disabled={busy}
+                    value={query}
+                    onChange={(e) => edit(e.target.value)}
+                  />
+                  <button
+                    title="Send question"
+                    disabled={busy || !query.trim()}
+                  >
+                    <ArrowUp />
+                  </button>
+                </form>
               </div>
-            ))}
-            {busy && (
-              <div role="status" className="tutor-note">
-                Asking Gemini…
-              </div>
-            )}
-            <div ref={end} />
-          </div>
-          {practice && (
-            <div className="task">
-              {tasks[step]
-                ? step + 1 + "/5 · " + tasks[step][0]
-                : "Exercise complete"}
-              {tasks[step] && <button onClick={() => ask("Hint")}>Hint</button>}
-            </div>
+            </>
           )}
-          <div className="compose">
-            {model && (
-              <div className="tutor-note">
-                Questions, recent chat and command summaries go to Google. Leave
-                out secrets.
-              </div>
-            )}
-            <button
-              role="switch"
-              aria-checked={auto}
-              onClick={() => toggle(!auto)}
-            >
-              <span className={"switch " + (auto ? "on" : "")} />
-              Auto-explain commands
-            </button>
-            <form
-              className="flex items-center"
-              onSubmit={(e) => {
-                e.preventDefault();
-                ask(query);
-              }}
-            >
-              <input
-                className="grow min-w-0"
-                placeholder="Ask about a command…"
-                aria-label="Tutor question"
-                maxLength={1500}
-                disabled={busy}
-                value={query}
-                onChange={(e) => edit(e.target.value)}
-              />
-              <button title="Send question" disabled={busy || !query.trim()}>
-                <ArrowUp />
-              </button>
-            </form>
-          </div>
         </aside>
       </main>
       {modal && (
         <dialog
+          className={modal === "Progress" ? "report" : ""}
           open
           onKeyDown={(e) => {
             if (e.key === "Escape") open("");
@@ -543,24 +557,18 @@ function App() {
               </button>
             </>
           ) : modal === "Progress" ? (
-            <>
-              <p>
-                {progress.length} of {total} commands practised successfully
-              </p>
-              <progress value={progress.length} max={total} />
-              <p>{progress.join(", ")}</p>
-            </>
+            <Dashboard learning={learning} />
           ) : (
             <>
               <p>
                 {modal === "Factory reset"
                   ? "Delete virtual changes in this tab? Your learning progress will stay intact."
-                  : "Clear command progress across tabs? Your files will stay intact."}
+                  : "Clear all learning progress, interview scores and activity history? Your files will stay intact."}
               </p>
               <button
                 onClick={() => {
                   if (modal === "Factory reset") restart(true);
-                  else save([]);
+                  else learning.clear();
                   open("");
                 }}
               >

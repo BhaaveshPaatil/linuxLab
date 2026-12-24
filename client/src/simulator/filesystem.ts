@@ -36,6 +36,7 @@ export class Disk {
       home + "/Downloads",
       home + "/projects",
       "/tmp",
+      "/lab",
       "/etc",
       "/var",
       "/var/log",
@@ -56,6 +57,10 @@ export class Disk {
     this.write(home + "/.bashrc", "export USER=student\n");
     for (const [p, data] of [
       ["/etc/hostname", "linuxlab\n"],
+      ["/lab/packages", "nginx 1.24 installed\ncurl 8.5 installed\n"],
+      ["/lab/services", "proxy active\nworker inactive\napi active\n"],
+      ["/lab/listeners", "127.0.0.1:8080 web\n0.0.0.0:443 proxy\n"],
+      ["/lab/capacity", "/ 38%\n/var 100%\n/home 21%\n"],
       ["/etc/os-release", profiles[profile].release],
       [
         "/var/log/app.log",

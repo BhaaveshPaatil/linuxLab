@@ -41,14 +41,25 @@ grep ERROR /var/log/app.log | wc -l
 ls -la
 ```
 
-Type `help` for the command list and `man ls` for usage tips. Tab completes names, arrow keys recall and edit input, and Ctrl+C cancels the current line. The offline tutor uses built-in explanations. Select Practice to try five navigation tasks from a fresh terminal.
+Type `help` for the command list and `man ls` for usage tips. Tab completes names, arrow keys recall and edit input, and Ctrl+C cancels the current line. The offline tutor uses built-in explanations. The four learning modes share the active terminal.
+
+## Learn and practise
+
+- **Explain** gives command help. Use the sparkle button from a lesson or challenge to open the tutor with the current objective.
+- **Lessons** offers 16 guided modules. Each includes a demonstration, workplace example, terminal task, checklist, solution and review question. Use Browse all to revisit a topic. On reload the lesson selector starts at the first unfinished lesson.
+- **Practice** offers eight scored challenges. Work in any order and use any supported commands. The checklist reads the active tab’s virtual state after every submission. Check work also evaluates existing files. Each checklist item has equal weight. Full completion is recorded once even if you later change files.
+- **Interview** gives one multiple-choice question per module, immediate feedback and an end-of-round review. A refresh starts a new round while retaining aggregate answer counts.
+
+All four modes work offline. For advanced topics, files under `/lab` contain sample package, service, listener and capacity reports. No external machine is involved. With Gemini configured, Practice → Browse all also offers a bonus drill. Only a fixed generation prompt is sent. The app validates the project name, report type and mode, then builds the solution and grading rules locally. A new drill replaces the previous bonus activity. Completed bonus IDs persist separately.
+
+Open the chart icon for the progress dashboard. Overall completion counts 16 lessons and eight challenges. Topics with more incorrect than correct interview answers appear for review. The streak counts consecutive local days with a command, manual check or interview answer, including a streak ending yesterday. Active time is estimated in five-second intervals while the page is visible and within one minute of keyboard or pointer activity.
 
 ## Data and resets
 
 - Clear removes visible output. Restart opens a fresh shell on the same virtual disk.
 - Settings → Factory reset replaces only the active tab's virtual disk. Closing a terminal or refreshing the page also discards unsaved virtual data.
-- Successful command names are stored in localStorage. Settings → Reset progress clears that list separately.
-- Automatic explanations stay local. With Gemini configured, sending a question or clicking a suggestion or hint sends the question, up to three recent chat exchanges, the current task and up to four command summaries to Google. Summaries include recognized command names, selected flags, exit codes, common error categories and standard directory names. Raw terminal input, file contents and output are excluded. Never type secrets in chat. Pattern checks cannot identify every credential.
+- Learning statistics and successful command names are stored in localStorage on this browser. Settings → Reset progress clears learning data separately and keeps virtual files.
+- Automatic explanations stay local. With Gemini configured, sending a question or clicking a tutor suggestion sends the question, up to three recent chat exchanges, the current task and up to four command summaries to Google. Summaries include recognized command names, selected flags, exit codes, common error categories and standard directory names. Raw terminal input, file contents and output are excluded. Never type secrets in chat. Pattern checks cannot identify every credential.
 - New conversation and tab changes clear tutor context. Gemini replies are plain text and never run automatically. The local API limits requests to ten per minute across tabs. Provider limits can be lower.
 
 ## Verify

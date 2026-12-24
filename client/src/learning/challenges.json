@@ -1,0 +1,119 @@
+[
+  {
+    "id": "workspace",
+    "title": "Prepare a workspace",
+    "difficulty": "Beginner",
+    "scenario": "A teammate needs a clean place to collect logs.",
+    "goal": "Create ~/ops/logs and an empty file called today.log inside it.",
+    "rules": [
+      "directory ops",
+      "directory ops/logs",
+      "empty ops/logs/today.log"
+    ],
+    "hint": "Use mkdir -p to build the path in one step.",
+    "solution": "mkdir -p ~/ops/logs && touch ~/ops/logs/today.log",
+    "reason": "mkdir -p creates missing parents. touch creates a file without adding content."
+  },
+  {
+    "id": "handover",
+    "title": "Shift handover",
+    "difficulty": "Beginner",
+    "scenario": "The next shift needs a two-line status report.",
+    "goal": "Write ready and then stable on separate lines in ~/handover.",
+    "rules": ["file handover", "text handover ready\nstable"],
+    "hint": "Use > for the first line and >> for the second.",
+    "solution": "echo ready > ~/handover && echo stable >> ~/handover",
+    "reason": "Append redirection keeps the first line intact."
+  },
+  {
+    "id": "triage",
+    "title": "Triage a failed deployment",
+    "difficulty": "Intermediate",
+    "scenario": "A release is failing. Collect evidence without sharing unrelated log lines.",
+    "goal": "Create ~/incident and save only the ERROR row from /var/log/app.log to incident/error.txt under your home. Set the file to 600.",
+    "rules": [
+      "directory incident",
+      "text incident/error.txt ERROR Missing config",
+      "mode incident/error.txt 600"
+    ],
+    "hint": "Filter by severity before redirecting. The owner needs read and write.",
+    "solution": "mkdir -p ~/incident && grep ERROR /var/log/app.log > ~/incident/error.txt && chmod 600 ~/incident/error.txt",
+    "reason": "grep isolates the failure. Mode 600 limits the report to the owner."
+  },
+  {
+    "id": "rollback",
+    "title": "Stage a rollback",
+    "difficulty": "Intermediate",
+    "scenario": "A configuration update needs a fallback.",
+    "goal": "Save port=80 in ~/previous.conf and port=8080 in ~/current.conf. Both files need mode 640.",
+    "rules": [
+      "text previous.conf port=80",
+      "text current.conf port=8080",
+      "mode previous.conf 640",
+      "mode current.conf 640"
+    ],
+    "hint": "Keep the two versions in separate files.",
+    "solution": "echo port=80 > ~/previous.conf && echo port=8080 > ~/current.conf\nchmod 640 ~/previous.conf && chmod 640 ~/current.conf",
+    "reason": "Separate versions preserve a rollback path. Mode 640 allows group reads only."
+  },
+  {
+    "id": "audit",
+    "title": "Inventory running services",
+    "difficulty": "Intermediate",
+    "scenario": "An auditor wants a list of active service names from /lab/services.",
+    "goal": "Write the two active names, sorted alphabetically on separate lines, into ~/running.",
+    "rules": ["file running", "text running api\nproxy"],
+    "hint": "The word inactive contains active. Include a leading space in your pattern.",
+    "solution": "grep \" active\" /lab/services | cut -d \" \" -f 1 | sort > ~/running",
+    "reason": "The leading space excludes inactive. cut keeps just the first field."
+  },
+  {
+    "id": "capacity",
+    "title": "Capacity alert",
+    "difficulty": "Intermediate",
+    "scenario": "An operator needs a small evidence bundle from /lab/capacity.",
+    "goal": "Create ~/alert, save only the full filesystem path in ~/alert/path and the hostname in ~/alert/host.",
+    "rules": [
+      "directory alert",
+      "text alert/path /var",
+      "text alert/host linuxlab"
+    ],
+    "hint": "Use grep to find the 100% entry and cut to select its first field.",
+    "solution": "mkdir -p ~/alert\ngrep 100% /lab/capacity | cut -d \" \" -f 1 > ~/alert/path\nhostname > ~/alert/host",
+    "reason": "Filtering before extracting the mount point keeps the report specific to affected systems."
+  },
+  {
+    "id": "release",
+    "title": "Publish a release manifest",
+    "difficulty": "Advanced",
+    "scenario": "A deployment job needs a restricted release directory and version metadata.",
+    "goal": "Set VERSION to v2. Create ~/releases/v2 with mode 750. Write v2 to its version file with mode 640.",
+    "rules": [
+      "env VERSION v2",
+      "directory releases/v2",
+      "mode releases/v2 750",
+      "text releases/v2/version v2",
+      "mode releases/v2/version 640"
+    ],
+    "hint": "Export VERSION on a separate line. Directory traversal needs execute permission.",
+    "solution": "export VERSION=v2\nmkdir -p ~/releases/$VERSION && chmod 750 ~/releases/v2\necho \"$VERSION\" > ~/releases/v2/version && chmod 640 ~/releases/v2/version",
+    "reason": "Group members can traverse the release directory and read the manifest without editing it."
+  },
+  {
+    "id": "evidence",
+    "title": "Build an incident bundle",
+    "difficulty": "Advanced",
+    "scenario": "The incident commander needs a private report from /lab/services and /var/log/app.log.",
+    "goal": "Create ~/evidence with mode 700. In ~/evidence/report put the inactive service row followed by the ERROR row. Set mode 600 and enter ~/evidence.",
+    "rules": [
+      "directory evidence",
+      "mode evidence 700",
+      "text evidence/report worker inactive\nERROR Missing config",
+      "mode evidence/report 600",
+      "cwd evidence"
+    ],
+    "hint": "Start with the service row. Append the error row using >>.",
+    "solution": "mkdir -p ~/evidence && cd ~/evidence\nchmod 700 ~/evidence\ngrep inactive /lab/services > report && grep ERROR /var/log/app.log >> report\nchmod 600 report",
+    "reason": "The two filters capture evidence in order. The directory and file modes restrict access to the owner."
+  }
+]
