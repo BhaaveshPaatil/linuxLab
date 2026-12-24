@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import {
   Terminal,
   Bug,
+  Server,
   FileCode2,
   Settings2,
   Sun,
@@ -35,6 +36,7 @@ import { Disk, profiles, type Profile } from "./simulator/filesystem";
 import { Console, type Session } from "./Terminal";
 import { Debug } from "./learning/Debug";
 import { ScriptEditor } from "./ScriptEditor";
+import { Live } from "./live/Live";
 import { prepare, incidentFor } from "./learning/incidents";
 
 const make = (id: number, shell = new Shell()): Session => ({ id, shell });
@@ -233,6 +235,17 @@ function App() {
           />
         </div>
         <div className="grow" />
+        <a
+          className="live-link"
+          href="?ssh"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Live SSH"
+          aria-label="Live SSH"
+        >
+          <Server size={16} />
+          <span>Live SSH</span>
+        </a>
         <button title="Learning progress" onClick={() => open("Progress")}>
           <ChartNoAxesColumn size={17} />
           <span className="wide">
@@ -622,4 +635,6 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  new URLSearchParams(location.search).has("ssh") ? <Live /> : <App />,
+);

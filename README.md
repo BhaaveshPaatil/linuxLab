@@ -1,5 +1,9 @@
 # LinuxLab
 
+## Live SSH
+
+Open **Live SSH** in the toolbar for a separate real terminal. The gateway is disabled until configured. See the [EC2 setup and trust guide](docs/SSH.md) for the command shortcut, private key picker, fingerprint verification and optional deployment.
+
 ## Connect Gemini locally
 
 1. Create a key in [Google AI Studio](https://aistudio.google.com/apikey) using a project without billing. Check [model pricing](https://ai.google.dev/gemini-api/docs/pricing) before changing models. The app cannot check the billing tier on your key.

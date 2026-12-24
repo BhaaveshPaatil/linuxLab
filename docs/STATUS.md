@@ -1,6 +1,6 @@
 # Implementation status
 
-## Phases 1 through 5
+## Phases 1 through 6
 
 - [x] React, TypeScript, Vite, Tailwind and xterm.js workspace
 - [x] Independent terminal tabs, history, completion, clear, restart and factory reset
@@ -11,11 +11,12 @@
 - [x] Phase 3 · Local Express Gemini API, contextual questions, error summaries, per-conversation caching and rate limits
 - [x] Phase 4 · 16 guided lessons, eight challenges, optional Gemini bonus drills, interview rounds and local progress dashboard
 - [x] Phase 5 · Virtual packages, processes, services, networking, bounded shell scripts, script editor and seven debugging cases
-- [ ] Phase 6 · Authenticated SSH with host verification, isolation and deployment
+- [x] Phase 6 · Separate Live SSH page, authenticated gateway, host verification, local integration tests and optional Vercel endpoint
+- [ ] Verify a real authorized EC2 instance and hosted deployment
 
 ## Scope
 
-This is a teaching simulator with a subset of Bash and Linux command options. It has no real shell, network access from commands or live SSH. Outputs such as system identity are simulated. File permissions are simplified. There is no full POSIX access control, interactive stdin, job control or regular expression support in grep. Use files or pipes for input. Variables expand per pipeline. See the [virtual machine guide](SIMULATOR.md) for supported script syntax and execution limits. Practice checks the resulting filesystem, working directory and environment variables. Successful commands in chains and pipelines count individually. Some text-processing challenges use fixed reports under `/lab`.
+This is a teaching simulator with a subset of Bash and Linux command options. Simulation has no real shell or network access. The separate [Live SSH page](SSH.md) connects to an authorized remote machine. Outputs such as system identity are simulated. File permissions are simplified. There is no full POSIX access control, interactive stdin, job control or regular expression support in grep. Use files or pipes for input. Variables expand per pipeline. See the [virtual machine guide](SIMULATOR.md) for supported script syntax and execution limits. Practice checks the resulting filesystem, working directory and environment variables. Successful commands in chains and pipelines count individually. Some text-processing challenges use fixed reports under `/lab`.
 
 ## Implementation history
 
