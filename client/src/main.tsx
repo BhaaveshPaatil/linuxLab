@@ -1,0 +1,441 @@
+import { useState, useRef, useEffect } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Terminal,
+  Settings2,
+  Sun,
+  Moon,
+  Plus,
+  X,
+  Maximize,
+  Minimize,
+  RotateCcw,
+  Eraser,
+  Sparkles,
+  ArrowUp,
+  ArrowUpRight,
+  PanelRight,
+  PanelLeft,
+  ChevronDown,
+  BookOpen,
+  Folder,
+  SquarePen,
+  ChartNoAxesColumn,
+  Monitor,
+  Check,
+} from "lucide-react";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
+import "./style.css";
+import { Shell, guide } from "./simulator/shell";
+import { Console, type Session } from "./Terminal";
+
+const make = (id: number, shell = new Shell()): Session => ({ id, shell });
+const tasks = [
+  ["Print your current directory", "pwd"],
+  ["List the files in your home directory", "ls"],
+  ["Read the welcome file", "cat welcome.txt"],
+  ["Create a directory named lab", "mkdir lab"],
+  ["Move into your new directory", "cd lab"],
+];
+type Message = { user?: boolean; text: string; cmd?: string };
+function App() {
+  const [tabs, setTabs] = useState(() => [make(1)]);
+  const [id, select] = useState(1),
+    seq = useRef(1);
+  const tab = tabs.find((t) => t.id === id)!;
+  const [light, theme] = useState(false),
+    [font, resize] = useState(15),
+    [auto, toggle] = useState(true);
+  const [pane, show] = useState("both"),
+    [width, split] = useState(35);
+  const [messages, chat] = useState<Message[]>([]),
+    [query, edit] = useState("");
+  const [progress, save] = useState<string[]>(() => {
+    try {
+      const data = JSON.parse(localStorage.getItem("practice") || "[]");
+      return Array.isArray(data)
+        ? data.filter((c) => Object.hasOwn(guide, c))
+        : [];
+    } catch {
+      return [];
+    }
+  });
+  const [practice, mode] = useState(false),
+    [step, advance] = useState(0);
+  const [modal, open] = useState("");
+  const end = useRef<HTMLDivElement>(null),
+    workspace = useRef<HTMLElement>(null);
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "nearest" });
+  }, [messages]);
+  useEffect(() => {
+    try {
+      localStorage.setItem("practice", JSON.stringify(progress));
+    } catch {}
+  }, [progress]);
+  function restart(factory = false) {
+    const next = make(
+      ++seq.current,
+      new Shell(factory ? undefined : tab.shell.disk),
+    );
+    setTabs(tabs.map((t) => (t === tab ? next : t)));
+    select(next.id);
+    open("");
+  }
+  function submit(line: string, output: string, status: number) {
+    const c = line.trim().split(/\s/)[0];
+    if (!status && Object.hasOwn(guide, c))
+      save((old) => (old.includes(c) ? old : [...old, c]));
+    if (practice && tasks[step] && !status && line.trim() === tasks[step][1]) {
+      advance(step + 1);
+      chat((m) => [
+        ...m,
+        {
+          cmd: line,
+          text:
+            "Correct! " +
+            (tasks[step + 1]?.[0] || "You completed the navigation exercise."),
+        },
+      ]);
+      return;
+    }
+    if (auto)
+      chat((m) => [
+        ...m,
+        {
+          cmd: line,
+          text:
+            (status
+              ? (output.trim().slice(-180) || "Exit status " + status) + "\n"
+              : "") +
+            (Object.hasOwn(guide, c)
+              ? guide[c]
+              : "Type help to see the commands available in this simulator."),
+        },
+      ]);
+  }
+  function ask(q: string) {
+    if (!q.trim()) return;
+    const cmd = q
+      .toLowerCase()
+      .split(/[^a-z0-9_]+/)
+      .find((k) => Object.hasOwn(guide, k));
+    const text = cmd
+      ? guide[cmd]
+      : /pipe/i.test(q)
+        ? "A pipe sends output into another command. Try ls | wc -w."
+        : /director|folder/i.test(q)
+          ? guide.mkdir
+          : /file/i.test(q)
+            ? guide.touch
+            : /hint/i.test(q) && tasks[step]
+              ? "Try " + tasks[step][1]
+              : "My offline guide covers commands, pipes, files and directories. Ask about a command like ls or grep.";
+    chat((m) => [...m, { user: true, text: q }, { text }]);
+    edit("");
+  }
+  const total = Object.keys(guide).length;
+  return (
+    <div className={"app " + (light ? "light" : "")}>
+      <header className="flex items-center gap-3">
+        <div className="brand flex items-center gap-2">
+          <b>
+            <Terminal size={21} />
+          </b>
+          LinuxLab
+        </div>
+        <span className="sep" />
+        <span className="status flex items-center gap-2">
+          <i />
+          Simulation
+        </span>
+        <label className="select flex items-center gap-2">
+          <BookOpen size={16} />
+          <select
+            aria-label="Learning mode"
+            value={practice ? "Practice" : "Explain"}
+            onChange={(e) => {
+              mode(e.target.value === "Practice");
+              advance(0);
+              show("both");
+            }}
+          >
+            <option>Explain</option>
+            <option>Practice</option>
+          </select>
+          <ChevronDown size={14} />
+        </label>
+        <div className="grow" />
+        <button title="Learning progress" onClick={() => open("Progress")}>
+          <ChartNoAxesColumn size={17} />
+          <span className="wide">
+            {progress.length} / {total} commands
+          </span>
+        </button>
+        <button title="Settings" onClick={() => open("Settings")}>
+          <Settings2 />
+        </button>
+        <button title="Toggle theme" onClick={() => theme(!light)}>
+          {light ? <Moon /> : <Sun />}
+        </button>
+      </header>
+      <main className={"flex grow min-h-0 " + pane} ref={workspace}>
+        <section className="console flex flex-col min-w-0 grow">
+          <div className="bar flex items-center">
+            <div className="flex overflow-x-auto">
+              {tabs.map((t) => (
+                <div
+                  key={t.id}
+                  className={
+                    "tab flex items-center " + (t === tab ? "active" : "")
+                  }
+                >
+                  <button onClick={() => select(t.id)}>
+                    <Terminal />
+                    bash {t.id}
+                  </button>
+                  {tabs.length > 1 && (
+                    <button
+                      title="Close tab"
+                      onClick={() => {
+                        const rest = tabs.filter((x) => x !== t);
+                        setTabs(rest);
+                        if (t === tab) select(rest[0].id);
+                      }}
+                    >
+                      <X size={13} />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+            <button
+              title="New terminal"
+              onClick={() => {
+                const next = make(++seq.current);
+                setTabs([...tabs, next]);
+                select(next.id);
+              }}
+            >
+              <Plus />
+            </button>
+            <div className="grow" />
+            <button
+              title="Clear display"
+              onClick={() => {
+                tab.term?.clear();
+                tab.term?.focus();
+              }}
+            >
+              <Eraser />
+            </button>
+            <button title="Restart shell" onClick={() => restart()}>
+              <RotateCcw />
+            </button>
+            <button
+              title="Toggle fullscreen"
+              onClick={() =>
+                document.fullscreenElement
+                  ? document.exitFullscreen()
+                  : workspace.current?.requestFullscreen()
+              }
+            >
+              {pane === "terminal" ? <Minimize /> : <Maximize />}
+            </button>
+            <button
+              title="Toggle tutor"
+              onClick={() => show(pane === "terminal" ? "both" : "terminal")}
+            >
+              <PanelRight />
+            </button>
+          </div>
+          <div className="grow relative m-5 min-h-0">
+            {tabs.map((t) => (
+              <Console
+                key={t.id}
+                session={t}
+                active={t === tab}
+                light={light}
+                font={font}
+                onSubmit={submit}
+              />
+            ))}
+          </div>
+          <footer className="flex items-center gap-2">
+            <Folder size={14} />
+            {tab.shell.cwd}
+            <div className="grow" />
+            <Monitor size={14} />
+            Ubuntu 24.04
+            <span className="sep" />
+            bash
+          </footer>
+        </section>
+        <div
+          className="drag"
+          onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
+          onPointerMove={(e) => {
+            if (e.currentTarget.hasPointerCapture(e.pointerId))
+              split(
+                Math.min(
+                  65,
+                  Math.max(25, 100 - (e.clientX / window.innerWidth) * 100),
+                ),
+              );
+          }}
+        />
+        <aside style={{ width: width + "%" }} className="flex flex-col">
+          <div className="bar flex items-center gap-1 px-3">
+            <Sparkles className="purple" size={18} />
+            <strong className="ml-1">AI Tutor</strong>
+            <span className="badge">Offline guide</span>
+            <div className="grow" />
+            <button title="New conversation" onClick={() => chat([])}>
+              <SquarePen />
+            </button>
+            <button
+              title="Toggle terminal"
+              onClick={() => show(pane === "tutor" ? "both" : "tutor")}
+            >
+              <PanelLeft />
+            </button>
+          </div>
+          <div className="feed grow overflow-y-auto">
+            <div className="flex gap-3">
+              <div className="avatar">
+                <Sparkles size={19} />
+              </div>
+              <div>
+                <strong>LinuxLab Tutor</strong>
+                <p>
+                  Welcome! I’ll explain commands as you run them. You can also
+                  ask me about a Linux command below.
+                </p>
+                {!messages.length && (
+                  <div className="suggestions">
+                    {[
+                      "What does ls -la do?",
+                      "How do I create a directory?",
+                      "How do pipes work?",
+                    ].map((q) => (
+                      <button key={q} onClick={() => ask(q)}>
+                        {q}
+                        <ArrowUpRight />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+            {messages.map((m, i) => (
+              <div key={i} className={m.user ? "question" : "answer"}>
+                {m.cmd && <code>$ {m.cmd}</code>}
+                {m.text}
+              </div>
+            ))}
+            <div ref={end} />
+          </div>
+          {practice && (
+            <div className="task">
+              {tasks[step]
+                ? step + 1 + "/5 · " + tasks[step][0]
+                : "Exercise complete"}
+              {tasks[step] && <button onClick={() => ask("Hint")}>Hint</button>}
+            </div>
+          )}
+          <div className="compose">
+            <button
+              role="switch"
+              aria-checked={auto}
+              onClick={() => toggle(!auto)}
+            >
+              <span className={"switch " + (auto ? "on" : "")} />
+              Auto-explain commands
+            </button>
+            <form
+              className="flex items-center"
+              onSubmit={(e) => {
+                e.preventDefault();
+                ask(query);
+              }}
+            >
+              <input
+                className="grow min-w-0"
+                placeholder="Ask about a command…"
+                aria-label="Tutor question"
+                value={query}
+                onChange={(e) => edit(e.target.value)}
+              />
+              <button title="Send question" disabled={!query.trim()}>
+                <ArrowUp />
+              </button>
+            </form>
+          </div>
+        </aside>
+      </main>
+      {modal && (
+        <dialog
+          open
+          onKeyDown={(e) => {
+            if (e.key === "Escape") open("");
+          }}
+        >
+          <div className="flex items-center justify-between">
+            <strong>{modal}</strong>
+            <button autoFocus title="Close" onClick={() => open("")}>
+              <X />
+            </button>
+          </div>
+          {modal === "Settings" ? (
+            <>
+              <label>
+                Terminal font size · {font}px
+                <input
+                  type="range"
+                  min="12"
+                  max="22"
+                  value={font}
+                  onChange={(e) => resize(+e.target.value)}
+                />
+              </label>
+              <button onClick={() => open("Factory reset")}>
+                Factory reset this tab
+              </button>
+              <button onClick={() => open("Reset progress")}>
+                Reset progress
+              </button>
+            </>
+          ) : modal === "Progress" ? (
+            <>
+              <p>
+                {progress.length} of {total} commands practised successfully
+              </p>
+              <progress value={progress.length} max={total} />
+              <p>{progress.join(", ")}</p>
+            </>
+          ) : (
+            <>
+              <p>
+                {modal === "Factory reset"
+                  ? "Delete virtual changes in this tab? Your learning progress will stay intact."
+                  : "Clear command progress across tabs? Your files will stay intact."}
+              </p>
+              <button
+                onClick={() => {
+                  if (modal === "Factory reset") restart(true);
+                  else save([]);
+                  open("");
+                }}
+              >
+                <Check />
+                Confirm
+              </button>
+            </>
+          )}
+        </dialog>
+      )}
+    </div>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);
