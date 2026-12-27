@@ -1,6 +1,9 @@
 import { profiles } from "./filesystem.ts";
 import { Disk, home, resolve, base, parent } from "./filesystem.ts";
 import { parse } from "./parser.ts";
+import samples from "./samples.json" with { type: "json" };
+const examples: Record<string, string> = samples;
+const tools = new Set(Object.keys(samples).map((c) => c.split(" ")[0]));
 import { binaries } from "./machine.ts";
 import { system, systemGuide } from "./system.ts";
 import { network, networkGuide } from "./network.ts";
@@ -12,6 +15,13 @@ import {
   type Budget,
 } from "./script.ts";
 export const guide: Record<string, string> = {
+  ...Object.fromEntries(
+    [...tools].map((tool) => [
+      tool,
+      "Offline sample commands only. Try " +
+        Object.keys(samples).find((k) => k.startsWith(tool + " ")),
+    ]),
+  ),
   ...systemGuide,
   ...networkGuide,
   ...scriptGuide,
@@ -211,6 +221,15 @@ export class Shell {
     return { output, clear, status: this.status };
   }
   execute(c: string, args: string[], input: string, admin = false): string {
+    if (tools.has(c)) {
+      const key = [c, ...args].join(" ");
+      if (!Object.hasOwn(examples, key))
+        fail(
+          "Only the sample commands in Guided lessons are available. Try man " +
+            c,
+        );
+      return examples[key] + "\n";
+    }
     if (c === "sudo") {
       const cmd = args.shift();
       if (

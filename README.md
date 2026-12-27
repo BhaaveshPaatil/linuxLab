@@ -50,7 +50,7 @@ Type `help` for the command list and `man ls` for usage tips. Tab completes name
 ## Learn and practise
 
 - **Explain** gives command help. Use the sparkle button from a lesson or challenge to open the tutor with the current objective.
-- **Lessons** offers 16 guided modules. Each includes a demonstration, workplace example, terminal task, checklist, solution and review question. Use Browse all to revisit a topic. On reload the lesson selector starts at the first unfinished lesson.
+- **Lessons** offers 56 guided lessons across 21 topics. Each includes a demonstration, workplace example, terminal task, checklist, solution and review question. Use Browse all to search by topic or command. Practice AWS CLI, Docker, Kubernetes, Git and Terraform with the supplied commands. These examples use fixed offline data and require no credentials. Only the listed command forms are simulated. On reload the lesson selector starts at the first unfinished lesson.
 - **Practice** offers eight scored challenges. Work in any order and use any supported commands. The checklist reads the active tab’s virtual state after every submission. Check work also evaluates existing files. Each checklist item has equal weight. Full completion is recorded once even if you later change files.
 - **Interview** gives one multiple-choice question per module, immediate feedback and an end-of-round review. A refresh starts a new round while retaining aggregate answer counts.
 
@@ -58,7 +58,7 @@ Type `help` for the command list and `man ls` for usage tips. Tab completes name
 
 All five modes work offline. The [virtual machine guide](docs/SIMULATOR.md) covers networking, packages, services, processes, the script editor and simulator limits. Live exercises use the virtual machine. Selected file-processing tasks still use historical reports under `/lab`. No external machine is involved. With Gemini configured, Practice → Browse all also offers a bonus drill. Only a fixed generation prompt is sent. The app validates the project name, report type and mode, then builds the solution and grading rules locally. A new drill replaces the previous bonus activity. Completed bonus IDs persist separately.
 
-Open the chart icon for the progress dashboard. Overall completion counts 16 lessons and eight challenges. Topics with more incorrect than correct interview answers appear for review. The streak counts consecutive local days with a command, manual check or interview answer, including a streak ending yesterday. Active time is estimated in five-second intervals while the page is visible and within one minute of keyboard or pointer activity.
+Open the chart icon for the progress dashboard. Overall completion counts 56 lessons and eight challenges. Topics with more incorrect than correct interview answers appear for review. The streak counts consecutive local days with a command, manual check or interview answer, including a streak ending yesterday. Active time is estimated in five-second intervals while the page is visible and within one minute of keyboard or pointer activity.
 
 ## Data and resets
 

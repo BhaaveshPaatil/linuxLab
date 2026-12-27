@@ -41,8 +41,10 @@ for (const task of [...lessons, ...challenges])
       s.run("cd /tmp");
       assert.ok(!assess(task, s).every((c) => c.met));
       if ("demo" in task) {
-        assert.ok(task.options.includes(task.answer));
-        assert.equal(new Set(task.options).size, 3);
+        if ("options" in task && Array.isArray(task.options))
+          assert.ok(task.options.includes(task.answer));
+        if ("options" in task && Array.isArray(task.options))
+          assert.equal(new Set(task.options).size, 3);
         assert.equal(s.run(task.demo).status, 0);
       }
       for (const line of task.solution.split("\n")) {
@@ -87,7 +89,7 @@ test("migration, streak, scoring, repeated awards, persistence and reset", () =>
     right: 1,
     wrong: 1,
     weak: [lessons[0]],
-    percent: 4,
+    percent: 2,
   });
   assert.deepEqual(restore("invalid", null), empty());
   assert.deepEqual(summary(empty()).weak, []);

@@ -2,6 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Shell, guide } from "../client/src/simulator/shell.ts";
 const cases: Record<string, string> = {
+  "aws s3 ls": "lab-assets",
+  "docker ps": "nginx",
+  "kubectl config current-context": "training-east",
+  "git status --short": "app.ts",
+  "terraform workspace show": "staging",
   "sudo whoami": "root",
   "apt list": "curl",
   "systemctl list-units": "UNIT",

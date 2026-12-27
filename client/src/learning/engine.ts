@@ -1,4 +1,14 @@
-import lessons from "./lessons.json" with { type: "json" };
+import interview from "./lessons.json" with { type: "json" };
+import extended from "./extended.json" with { type: "json" };
+export { interview };
+export const tracks = [...new Set(extended.map((l) => l.track))];
+const catalog = [
+  ...interview.map((l) => ({ ...l, track: l.title })),
+  ...extended,
+];
+const lessons = tracks.flatMap((track) =>
+  catalog.filter((l) => l.track === track),
+);
 import challenges from "./challenges.json" with { type: "json" };
 import { home } from "../simulator/filesystem.ts";
 import { incidents } from "./incidents.ts";

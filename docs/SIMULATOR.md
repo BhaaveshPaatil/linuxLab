@@ -56,4 +56,4 @@ The interpreter supports a limited Bash-like grammar with line breaks, quotes, p
 
 ## Debugging
 
-Choose **Debug** and open an incident. The app creates a new tab with a reproducible fault. Repair the system using the terminal. The checklist reads the virtual state after each command. Retry opens a fresh copy. The progress dashboard counts the seven cases separately from the 24 course activities. Static reports under /lab remain available for the original file-processing exercises.
+Choose **Debug** and open an incident. The app creates a new tab with a reproducible fault. Repair the system using the terminal. The checklist reads the virtual state after each command. Retry opens a fresh copy. The progress dashboard counts the seven cases separately from the 64 course activities. Static reports under /lab remain available for the original file-processing exercises.

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, Fragment } from "react";
 import { Check, Copy } from "lucide-react";
 
-function Example({ value }: { value: string }) {
+export function Example({ value }: { value: string }) {
   const [state, set] = useState("Copy");
   const timer = useRef<number | undefined>(undefined);
   const block = useRef<HTMLPreElement>(null);

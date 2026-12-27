@@ -5,11 +5,11 @@
 - [x] React, TypeScript, Vite, Tailwind and xterm.js workspace
 - [x] Independent terminal tabs, history, completion, clear, restart and factory reset
 - [x] Resizable desktop split, collapsible panes, fullscreen workspace, light and dark themes, font controls
-- [x] In-memory filesystem, basic permissions, 83 commands, quoting, variables, filename patterns, pipelines, redirection and chaining
+- [x] In-memory filesystem, basic permissions, 88 command names, quoting, variables, filename patterns, pipelines, redirection and chaining
 - [x] Offline command reference, automatic explanations, local command tracking and state-based practice
 - [x] Command tests and Chrome smoke test
 - [x] Phase 3 · Local Express Gemini API, contextual questions, error summaries, per-conversation caching and rate limits
-- [x] Phase 4 · 16 guided lessons, eight challenges, optional Gemini bonus drills, interview rounds and local progress dashboard
+- [x] Phase 4 · 56 guided lessons, eight challenges, optional Gemini bonus drills, interview rounds and local progress dashboard
 - [x] Phase 5 · Virtual packages, processes, services, networking, bounded shell scripts, script editor and seven debugging cases
 - [x] Phase 6 · Separate Live SSH page, authenticated gateway, host verification, local integration tests and optional Vercel endpoint
 - [ ] Verify a real authorized EC2 instance and hosted deployment

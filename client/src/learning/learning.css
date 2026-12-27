@@ -1,3 +1,11 @@
+.library-search {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
 .selectors .segments:first-child {
   width: 194px;
 }

@@ -76,7 +76,7 @@ try {
   await page.getByText("Correct", { exact: true }).waitFor();
   await click("Learning progress");
   await page.getByText("1 correct · 1 incorrect").waitFor();
-  await page.getByText("8% of activities completed").waitFor();
+  await page.getByText("3% of activities completed").waitFor();
   await click("Close");
   for (let i = 2; i < 16; i++) {
     await page.getByText("Next question").click();
@@ -160,7 +160,7 @@ try {
   });
   await page.reload();
   await click("Learning progress");
-  await page.getByText("8% of activities completed").waitFor();
+  await page.getByText("3% of activities completed").waitFor();
   await click("Close");
   await click("Settings");
   await page.getByText("Reset progress", { exact: true }).click();
@@ -245,6 +245,14 @@ try {
       );
       throw e;
     });
+  await page.getByRole("radio", { name: "Lessons" }).click();
+  await page.getByText("Browse all").click();
+  await page.getByLabel("Search lessons").fill("docker ps");
+  await page.getByText("Running containers", { exact: true }).click();
+  await page.getByText(/Offline sample data/).waitFor();
+  await page.getByText("Focus terminal").click();
+  await type("docker ps | grep nginx > ~/running-containers.txt");
+  await page.getByText("Lesson completed", { exact: true }).waitFor();
   assert.deepEqual(errors, []);
   console.log("Browser checks passed");
 } finally {

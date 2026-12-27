@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from "react";
+import { Example } from "../TutorReply";
+import { interview, tracks } from "./engine";
 import {
   Check,
   Circle,
@@ -86,7 +88,7 @@ export function useLearning() {
     };
   }, []);
   function answer(choice: string) {
-    const q = lessons[round.length];
+    const q = interview[round.length];
     if (!q) return;
     setRound([...round, choice]);
     save((s) =>
@@ -147,6 +149,13 @@ export function Study({
   focus: () => void;
 }) {
   const [list, setList] = useState(false);
+  const [search, filter] = useState("");
+  const matches = lessons.filter((item) =>
+    [item.track, item.title, item.demo, item.solution, item.concept]
+      .join(" ")
+      .toLowerCase()
+      .includes(search.trim().toLowerCase()),
+  );
   const [generation, setGeneration] = useState("");
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
@@ -214,26 +223,83 @@ export function Study({
             </p>
           </>
         )}
-        {l.items.map((item, i) => (
-          <button
-            key={item.id}
-            className="library-row"
-            disabled={generation === "Generating…"}
-            aria-current={l.index === i}
-            onClick={() => {
-              l.jump(i);
-              setList(false);
-            }}
-          >
-            <span>{String(i + 1).padStart(2, "0")}</span>
-            {item.title}
-            {l.stats.completed.includes(item.id) ? (
-              <Check className="done" aria-label="Completed" />
-            ) : (
-              <ChevronRight />
+        {l.mode === "Lessons" ? (
+          <>
+            <input
+              type="search"
+              className="library-search"
+              aria-label="Search lessons"
+              placeholder="Search topics or commands…"
+              value={search}
+              onChange={(e) => filter(e.target.value)}
+            />
+            <p>
+              {matches.length} lessons · {tracks.length} topics
+            </p>
+            {tracks.map((track) => {
+              const group = matches.filter((t) => t.track === track);
+              if (!group.length) return null;
+              return (
+                <details
+                  key={track}
+                  open={!!search || lessons[l.index]?.track === track}
+                >
+                  <summary>
+                    {track} ·{" "}
+                    {
+                      group.filter((t) => l.stats.completed.includes(t.id))
+                        .length
+                    }
+                    /{group.length}
+                  </summary>
+                  {group.map((item) => (
+                    <button
+                      className="library-row"
+                      key={item.id}
+                      aria-current={item.id === a.id}
+                      onClick={() => {
+                        l.jump(lessons.indexOf(item));
+                        setList(false);
+                        filter("");
+                      }}
+                    >
+                      {item.title}
+                      {l.stats.completed.includes(item.id) ? (
+                        <Check className="done" />
+                      ) : (
+                        <ChevronRight />
+                      )}
+                    </button>
+                  ))}
+                </details>
+              );
+            })}
+            {!matches.length && (
+              <button onClick={() => filter("")}>Clear search</button>
             )}
-          </button>
-        ))}
+          </>
+        ) : (
+          l.items.map((item, i) => (
+            <button
+              key={item.id}
+              className="library-row"
+              disabled={generation === "Generating…"}
+              aria-current={l.index === i}
+              onClick={() => {
+                l.jump(i);
+                setList(false);
+              }}
+            >
+              <span>{String(i + 1).padStart(2, "0")}</span>
+              {item.title}
+              {l.stats.completed.includes(item.id) ? (
+                <Check className="done" aria-label="Completed" />
+              ) : (
+                <ChevronRight />
+              )}
+            </button>
+          ))
+        )}
       </div>
     );
   return (
@@ -252,7 +318,15 @@ export function Study({
         <>
           <p>{a.concept}</p>
           <h3>Try this in the terminal</h3>
-          <code>{a.demo}</code>
+          {["AWS", "Docker", "Git", "Terraform", "Kubernetes"].includes(
+            a.track,
+          ) && (
+            <p>
+              {a.track} · Offline sample data. Use the example as shown. No
+              external connection is made.
+            </p>
+          )}
+          <Example value={a.demo} />
         </>
       ) : (
         <span className="level">{a.difficulty}</span>
@@ -309,7 +383,9 @@ export function Study({
       <details>
         <summary>Worked solution</summary>
         <p>Run one line at a time. Redirection can replace a file.</p>
-        <code>{a.solution}</code>
+        {a.solution.split("\n").map((line, i) => (
+          <Example key={i} value={line} />
+        ))}
         {"hint" in a && <p>{a.reason}</p>}
       </details>
       {"question" in a && (
@@ -350,6 +426,7 @@ export function Study({
 }
 
 export function Interview({ learning: l }: { learning: Learning }) {
+  const lessons = interview;
   const [index, move] = useState(Math.min(l.round.length, lessons.length));
   const current = lessons[index];
   const selection = l.round[index];
