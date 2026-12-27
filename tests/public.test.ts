@@ -38,5 +38,8 @@ test("Public SSH checks all answers and pins one IPv4 address", async () => {
   ]) {
     await assert.rejects(publicDestination(cmd, fp, async () => ["8.8.8.8"]));
   }
-  await assert.rejects(publicDestination(command, "", async () => ["8.8.8.8"]));
+  await publicDestination(command, "", async () => ["8.8.8.8"]);
+  await assert.rejects(
+    publicDestination(command, "invalid", async () => ["8.8.8.8"]),
+  );
 });

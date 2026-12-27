@@ -33,14 +33,14 @@ async function addresses(host: string) {
 }
 export async function publicDestination(
   command: string,
-  fingerprint: string,
+  fingerprint = "",
   resolve = addresses,
 ) {
   if (
     typeof command !== "string" ||
     command.length > 1024 ||
     typeof fingerprint !== "string" ||
-    !/^SHA256:[A-Za-z0-9+/]{43}$/.test(fingerprint)
+    (fingerprint !== "" && !/^SHA256:[A-Za-z0-9+/]{43}$/.test(fingerprint))
   )
     throw Error("Check the SSH command and trusted SHA256 host fingerprint.");
   const { host, port, username } = destination(command);

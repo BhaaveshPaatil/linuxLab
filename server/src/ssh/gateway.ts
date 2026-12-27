@@ -1,3 +1,4 @@
+import { hostPin } from "./trust.js";
 import { createHash, timingSafeEqual } from "node:crypto";
 import type { Server } from "node:http";
 import ssh2, { type ClientChannel } from "ssh2";
@@ -52,6 +53,7 @@ type Fixed = NonNullable<ReturnType<typeof configuration>>;
 export type Workspace = Pick<Fixed, "origin" | "token"> & {
   local: true;
   workspace: true;
+  directory: string;
 };
 type Config = Fixed | Workspace;
 export function fingerprint(raw: Buffer) {
@@ -66,6 +68,32 @@ const validSize = (n: unknown) =>
 
 function session(ws: WebSocket, config: Config, idleMs: number) {
   const client = new ssh2.Client();
+  let probe: ssh2.Client | undefined;
+  let pin: ReturnType<typeof hostPin> | undefined;
+  let trust: "new" | "manual" | "known" | undefined;
+  // Discovery never authenticates. Recheck the exact key in the real SSH handshake.
+  function discover(host: string, port: number, username: string) {
+    return new Promise<string>((resolve, reject) => {
+      const failed = () =>
+        reject(
+          Error(
+            "Could not detect the SSH host key. Check the address and port 22.",
+          ),
+        );
+      probe = new ssh2.Client();
+      probe.on("error", failed).once("close", failed);
+      probe.connect({
+        host,
+        port,
+        username,
+        readyTimeout: 10000,
+        hostVerifier: (key: Buffer) => {
+          resolve(fingerprint(key));
+          return false;
+        },
+      });
+    });
+  }
   let channel: ClientChannel | undefined;
   let state: "locked" | "authorized" | "connecting" | "ready" | "closed" =
     "locked";
@@ -89,6 +117,7 @@ function session(ws: WebSocket, config: Config, idleMs: number) {
     clearTimeout(lifetime);
     clearTimeout(timeout);
     channel?.destroy();
+    probe?.destroy();
     client.destroy();
     if (ws.readyState === WebSocket.OPEN) {
       send({ type: "closed", reason });
@@ -132,10 +161,23 @@ function session(ws: WebSocket, config: Config, idleMs: number) {
         arm(120000, "Connection form timed out");
         if ("workspace" in config) {
           try {
-            target = await publicDestination(
+            const resolved = await publicDestination(
               message.command,
               message.fingerprint,
             );
+            if (ws.readyState !== WebSocket.OPEN || state !== "authorized")
+              return;
+            const detected = await discover(
+              resolved.address,
+              resolved.port,
+              resolved.username,
+            );
+            pin = hostPin(config.directory, resolved.host, resolved.port);
+            const known = pin.check(detected);
+            if (resolved.fingerprint && detected !== resolved.fingerprint)
+              return finish("Manual fingerprint mismatch. Connection blocked.");
+            trust = known ? "known" : resolved.fingerprint ? "manual" : "new";
+            target = { ...resolved, fingerprint: detected };
           } catch (e) {
             return finish((e as Error).message);
           }
@@ -143,13 +185,22 @@ function session(ws: WebSocket, config: Config, idleMs: number) {
             return;
         } else target = config;
         const { host, port, username, fingerprint, address } = target;
-        send({ type: "target", host, port, username, fingerprint, address });
+        send({
+          type: "target",
+          trust,
+          host,
+          port,
+          username,
+          fingerprint,
+          address,
+        });
         return;
       }
       if (state === "authorized" && target) {
         const { privateKey, passphrase, host, port, username } = message;
         if (
           message.type !== "connect" ||
+          (pin && message.approve !== target.fingerprint) ||
           host !== target.host ||
           port !== target.port ||
           username !== target.username ||
@@ -160,10 +211,18 @@ function session(ws: WebSocket, config: Config, idleMs: number) {
           passphrase.length > 1024
         )
           return finish("Invalid key or unauthorized destination");
+        pin?.check(target.fingerprint);
         state = "connecting";
         arm(20000, "SSH handshake timed out");
         client.once("ready", () => {
           if (state !== "connecting") return;
+          if (pin && target) {
+            try {
+              pin.save(target.fingerprint);
+            } catch (e) {
+              return finish((e as Error).message);
+            }
+          }
           client.shell(
             { term: "xterm-256color", cols: 80, rows: 24 },
             (error, stream) => {

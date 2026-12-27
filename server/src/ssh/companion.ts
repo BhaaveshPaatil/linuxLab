@@ -1,3 +1,4 @@
+import { trustDirectory } from "./trust.js";
 import express from "express";
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
@@ -6,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { attachGateway } from "./gateway.js";
 
-export async function companion() {
+export async function companion(directory = trustDirectory) {
   const app = express();
   app.disable("x-powered-by");
   const server = createServer(app);
@@ -55,6 +56,7 @@ export async function companion() {
   });
   const sockets = attachGateway(server, {
     workspace: true,
+    directory,
     local: true,
     origin,
     token,

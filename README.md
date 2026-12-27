@@ -2,7 +2,7 @@
 
 ## Live SSH
 
-Use Node 24 and run `npm ci` once, then `npm run ssh` on each user’s computer. Open the printed loopback address. Live SSH uses a private local pairing code and independently verified server fingerprint. Vercel handles no SSH connections. Read the [EC2 setup and trust guide](docs/SSH.md) before selecting a key.
+Use Node 24 and run `npm ci` once, then `npm run ssh` on each user’s computer. Open the printed loopback address. Live SSH uses a private local pairing code and automatic host fingerprint detection. Verify the first fingerprint independently before trusting it. Vercel handles no SSH connections. Read the [EC2 setup and trust guide](docs/SSH.md) before selecting a key.
 
 ## Connect Gemini locally
 

@@ -17,6 +17,7 @@ type Target = {
   port: number;
   username: string;
   fingerprint: string;
+  trust?: "known" | "manual" | "new";
   address?: string;
 };
 function Remote({
@@ -164,7 +165,7 @@ export function Live() {
     form.reset();
     const timer = setTimeout(() => {
       if (socket.current === ws) disconnect("Gateway timed out");
-    }, 10000);
+    }, 18000);
     ws.onmessage = (event) => {
       if (socket.current !== ws || typeof event.data !== "string") return;
       const message = JSON.parse(event.data);
@@ -230,6 +231,7 @@ export function Live() {
       ws.send(
         JSON.stringify({
           type: "connect",
+          approve: target.fingerprint,
           host,
           port,
           username,
@@ -293,8 +295,9 @@ export function Live() {
               </code>
               <p>
                 Open the printed 127.0.0.1 address and enter your private
-                pairing code there. Paste your SSH command, verify the server
-                fingerprint and select your PEM file locally.
+                pairing code there. Paste your SSH command. The companion
+                detects the fingerprint automatically. Review it before
+                selecting your PEM. Manual fingerprint entry is optional.
               </p>
               <p>
                 Public IPv4 · Port 22 · Non-root users only. Disconnecting does
@@ -339,17 +342,17 @@ export function Live() {
                     />
                   </label>
                   <label>
-                    Trusted server fingerprint
+                    Trusted server fingerprint (optional)
                     <input
                       name="fingerprint"
-                      required
                       maxLength={60}
                       placeholder="SHA256:…"
                     />
                   </label>
                   <p>
-                    Use the server host fingerprint from the EC2 system log.
-                    Port 22 only. Never share the pairing code.
+                    Leave blank to detect automatically, or paste the host
+                    fingerprint from your EC2 system log. Port 22 only. Never
+                    share the pairing code.
                   </p>
                 </>
               )}
@@ -359,7 +362,9 @@ export function Live() {
               </button>
             </form>
           )}
-          {state === "opening" && <p>Verifying gateway access…</p>}
+          {state === "opening" && (
+            <p>Checking access and detecting the host key…</p>
+          )}
           {state === "connecting" && (
             <p>Checking the host key and authenticating…</p>
           )}
@@ -385,6 +390,15 @@ export function Live() {
                 )}
                 {target.fingerprint}
               </code>
+              {workspace && (
+                <p role="status">
+                  {target.trust === "known"
+                    ? "Matches the saved fingerprint on this computer."
+                    : target.trust === "manual"
+                      ? "Matches your manual fingerprint. Saved locally after login."
+                      : "First connection. Compare this fingerprint with the server owner or EC2 system log. Automatic detection alone cannot prove identity. Trust saves the fingerprint locally after login."}
+                </p>
+              )}
               {!workspace && (
                 <label>
                   EC2 SSH command (optional)
@@ -423,7 +437,9 @@ export function Live() {
               </p>
               <button>
                 <Server />
-                Connect to live server
+                {target.trust === "new"
+                  ? "Trust & Connect"
+                  : "Connect to live server"}
               </button>
             </form>
           )}
