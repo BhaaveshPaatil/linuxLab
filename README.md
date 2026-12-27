@@ -1,81 +1,101 @@
 # LinuxLab
 
-## Live SSH
+Practise Linux in your browser, get feedback on the files and services you change, and troubleshoot a broken system without provisioning a server.
 
-Use Node 24 and run `npm ci` once, then `npm run ssh` on each user’s computer. Open the printed loopback address. Live SSH uses a private local pairing code and automatic host fingerprint detection. Verify the first fingerprint independently before trusting it. Vercel handles no SSH connections. Read the [EC2 setup and trust guide](docs/SSH.md) before selecting a key.
+**[Launch LinuxLab](https://linux-lab-virid.vercel.app/)** · [Run locally](#run-locally) · [Simulator guide](docs/SIMULATOR.md) · [Live SSH setup](docs/SSH.md)
 
-## Connect Gemini locally
+![LinuxLab showing a guided Ubuntu lesson alongside a terminal where the learner saves and reads the current username](docs/linuxlab.png)
 
-1. Create a key in [Google AI Studio](https://aistudio.google.com/apikey) using a project without billing. Check [model pricing](https://ai.google.dev/gemini-api/docs/pricing) before changing models. The app cannot check the billing tier on your key.
-2. In the project root, copy `.env.example` to `.env` if it does not exist. In PowerShell use `if (!(Test-Path .env)) { Copy-Item .env.example .env }`.
-3. In `.env`, paste the key after `GEMINI_API_KEY=`. Keep `GEMINI_MODEL=gemini-3.1-flash-lite` for the default model. Never use a VITE_ prefix or commit the key.
-4. Restart `npm run dev`. Check Settings for the configured model and ask the tutor a question. A Gemini response confirms the key works. An empty key selects offline mode.
+## Try a lesson in one minute
 
-The local Express API runs inside Vite during development and preview. A static build alone uses the offline guide.
+Open **Lessons → Browse all → Linux fundamentals**. The first task asks you to save the current username in a file. Type these commands in the terminal.
 
-## Host the tutor on Vercel
+```bash
+whoami
+whoami > ~/user.txt
+cat ~/user.txt
+```
 
-Import this repository as a Vite project from its root so Vercel includes the Node function in `api/tutor.ts`. Under Project Settings → Environment Variables add `GEMINI_API_KEY` for Production, then redeploy. Optionally set `GEMINI_MODEL`. Do not prefix secrets with `VITE_`. Check `/api/tutor` for enabled status and send a question to verify Google accepts the key.
+The last command prints `student`. The lesson checks the contents of the virtual file, so another supported command that produces the same result can pass too. Try changing the file and checking it again.
 
-Visitors share the project’s Google quota without seeing the key. No visitor account is required. The endpoint checks the browser origin and allows ten requests per minute per running instance. This is not authentication or a global quota cap. Use a project without billing. For a public launch, configure a shared rate limit or access controls to prevent quota exhaustion. No key is needed for the offline guide.
+## Choose a way to practise
 
-## Switch environments
+| Mode | What you can do |
+| --- | --- |
+| Lessons | Search 56 lessons across 21 topics by command or subject. Follow a demo, complete a task and answer a review question. |
+| Practice | Solve eight scored challenges in any order. Each checklist item checks the active terminal and carries equal weight. |
+| Debug | Investigate seven incidents in fresh tabs. Inspect the symptoms, make repairs and retry from the original fault. |
+| Interview | Answer Linux questions, get immediate feedback and revisit weaker topics on the progress dashboard. |
+| Explain | Read built-in command help or ask the optional Gemini tutor about a task or error. Copy examples and review them before running. |
 
-Use the top selector to switch between Ubuntu 24.04 and generic Linux. Ubuntu is a Linux distribution. Both simulations use the same Bash command subset, with separate virtual disks and shell histories. Compare `cat /etc/os-release` and `uname -a`. Switching tabs resets the tutor conversation.
+Switch between **Ubuntu 24.04** and **generic Linux** to compare `cat /etc/os-release`. Each tab has its own virtual disk and command history. Use `help` to list commands, `man ls` for usage, Tab to complete names and ↑ to recall a command.
 
-Practise Linux commands in a browser-based Ubuntu-style terminal. Each tab runs a TypeScript simulator with its own in-memory files. No Linux installation, API keys, Docker or server required.
+### What the simulator covers
+
+The TypeScript shell supports 88 command names, pipelines, redirection, variables, permissions, package and service management, networking and a subset of Bash scripting. Multiline pastes open in the script editor.
+
+AWS CLI, Docker, Kubernetes, Git and Terraform exercises use fixed sample data for the supplied command forms. For example, `aws s3 ls` shows fictional buckets. No cloud credentials, Docker daemon or Linux installation are needed. See the [simulator reference](docs/SIMULATOR.md) for limits.
 
 ## Run locally
 
-Use Node.js 24 and npm.
+Install Node.js 24 and npm, then run the following from a terminal.
 
 ```sh
+git clone https://github.com/BhaaveshPaatil/linuxLab.git
+cd linuxLab
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. In LinuxLab, try the following commands.
+Open the address printed by Vite. The simulator, lessons and offline explanations work without any environment variables.
 
-```bash
-mkdir devops
-cd devops
-echo "first deployment" > notes.txt
-cat notes.txt
-grep ERROR /var/log/app.log | wc -l
-ls -la
+### Optional Gemini tutor
+
+1. Create a key in [Google AI Studio](https://aistudio.google.com/apikey) and check the [model pricing](https://ai.google.dev/gemini-api/docs/pricing).
+2. Copy `.env.example` to `.env` if you do not already have one. Set `GEMINI_API_KEY` there. Keep `GEMINI_MODEL` at its default or select an available model.
+3. Restart the development server. Check Settings and send a question to confirm the key works.
+
+For Vercel, import the repository root as a Vite project. Set `GEMINI_API_KEY` in the production environment and redeploy. The [tutor function](api/tutor.ts) calls Gemini on the server. Never commit the key or prefix it with `VITE_`. A static deployment of `dist/` alone uses the offline guide.
+
+Visitors share the configured project's quota. The API allows ten requests per minute per running instance. For a public deployment, add shared rate limiting or access controls and monitor provider usage.
+
+### Optional Live SSH
+
+**Live SSH runs real commands on a server you control.** From the installed checkout, start the companion on your own computer.
+
+```sh
+npm run ssh
 ```
 
-Type `help` for the command list and `man ls` for usage tips. Tab completes names, arrow keys recall and edit input, and Ctrl+C cancels the current line. The offline tutor uses built-in explanations. The five learning modes share the active terminal.
+Open the printed loopback URL, enter the private pairing code and paste your SSH command. The companion detects the host fingerprint. Compare it with a trusted source before first use, then select your key locally. Changed fingerprints block login. Only public IPv4 destinations on port 22 and non-root usernames are supported.
 
-## Learn and practise
+The local browser and companion handle the private key in memory. The companion remembers trusted fingerprints in `~/.linuxlab/known-hosts/`. Vercel and Gemini are outside the SSH session. Disconnecting leaves the remote machine running. Read the [setup, trust and EC2 cost guide](docs/SSH.md) before connecting.
 
-- **Explain** gives command help. Use the sparkle button from a lesson or challenge to open the tutor with the current objective.
-- **Lessons** offers 56 guided lessons across 21 topics. Each includes a demonstration, workplace example, terminal task, checklist, solution and review question. Use Browse all to search by topic or command. Practice AWS CLI, Docker, Kubernetes, Git and Terraform with the supplied commands. These examples use fixed offline data and require no credentials. Only the listed command forms are simulated. On reload the lesson selector starts at the first unfinished lesson.
-- **Practice** offers eight scored challenges. Work in any order and use any supported commands. The checklist reads the active tab’s virtual state after every submission. Check work also evaluates existing files. Each checklist item has equal weight. Full completion is recorded once even if you later change files.
-- **Interview** gives one multiple-choice question per module, immediate feedback and an end-of-round review. A refresh starts a new round while retaining aggregate answer counts.
+## How it works
 
-- **Debug** opens one of seven isolated incident tabs. Restore a service, diagnose a port conflict, fix network connectivity, recover disk space, repair permissions, stop a runaway job or update a worker image.
-
-All five modes work offline. The [virtual machine guide](docs/SIMULATOR.md) covers networking, packages, services, processes, the script editor and simulator limits. Live exercises use the virtual machine. Selected file-processing tasks still use historical reports under `/lab`. No external machine is involved. With Gemini configured, Practice → Browse all also offers a bonus drill. Only a fixed generation prompt is sent. The app validates the project name, report type and mode, then builds the solution and grading rules locally. A new drill replaces the previous bonus activity. Completed bonus IDs persist separately.
-
-Open the chart icon for the progress dashboard. Overall completion counts 56 lessons and eight challenges. Topics with more incorrect than correct interview answers appear for review. The streak counts consecutive local days with a command, manual check or interview answer, including a streak ending yesterday. Active time is estimated in five-second intervals while the page is visible and within one minute of keyboard or pointer activity.
+| Component | Responsibility |
+| --- | --- |
+| [React workspace](client/src/main.tsx) and [xterm.js terminal](client/src/Terminal.tsx) | Manage tabs, keyboard input, terminal output and the learning panel. |
+| [Shell](client/src/simulator/shell.ts) and [virtual filesystem](client/src/simulator/filesystem.ts) | Parse commands and update simulated machine state in the browser. |
+| [Learning engine](client/src/learning/engine.ts) | Evaluate lesson rules against that state and report progress. |
+| [Express tutor API](server/src/tutor.ts) | Validate requests and send limited context to Gemini when enabled. |
+| [Local companion](server/src/ssh/companion.ts) | Connect a loopback WebSocket to an SSH session using ssh2. |
 
 ## Data and resets
 
-- Clear removes visible output. Restart opens a fresh shell on the same virtual disk and retains packages, processes, interfaces and service state.
-- Settings → Factory reset replaces only the active tab's virtual disk. Closing a terminal or refreshing the page also discards unsaved virtual data.
-- Learning statistics and successful command names are stored in localStorage on this browser. Settings → Reset progress clears learning data separately and keeps virtual files.
-- Automatic explanations stay local. With Gemini configured, sending a question or clicking a tutor suggestion sends the question, up to three recent chat exchanges, the current task and up to four command summaries to Google. Summaries include recognized command names, selected flags, exit codes, common error categories and standard directory names. Raw terminal input, file contents and output are excluded. Never type secrets in chat. Pattern checks cannot identify every credential.
-- New conversation and tab changes clear tutor context. Gemini replies are plain text and never run automatically. The local API limits requests to ten per minute across tabs. Provider limits can be lower.
+- **Clear** removes visible output. **Restart** starts a new shell on the same virtual disk. **Factory reset** replaces the active disk. Closing a tab or reloading discards its virtual files.
+- The dashboard stores progress and successful command names in this browser's local storage. **Reset progress** clears learning data independently of virtual files.
+- Automatic explanations stay local. Asking Gemini sends your question, up to three recent exchanges, the current task and up to four command summaries. Summaries can include recognized commands, selected flags, exit codes, error categories and standard directory names. The app excludes raw terminal input, file contents and output from these summaries. Keep secrets out of chat. Switching tabs or starting a new conversation clears the tutor context.
 
-## Verify
+## Test the project
 
 ```sh
 npm test
 npm run build
 node tests/browser.mjs
+npm run test:live
 ```
 
-The optional browser check uses installed Google Chrome and the production build. For static hosting, use `npm run build` and publish `dist/`.
+The browser checks require Chrome and a production build. SSH tests use generated keys and a disposable local SSH server. They require no AWS account.
 
-See [implementation status](docs/STATUS.md) for supported features and limitations.
+[Implementation status](docs/STATUS.md) · [Report an issue](https://github.com/BhaaveshPaatil/linuxLab/issues)
