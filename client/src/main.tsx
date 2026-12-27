@@ -36,6 +36,7 @@ import { Disk, profiles, type Profile } from "./simulator/filesystem";
 import { Console, type Session } from "./Terminal";
 import { Debug } from "./learning/Debug";
 import { ScriptEditor } from "./ScriptEditor";
+import { TutorReply } from "./TutorReply";
 import { Live } from "./live/Live";
 import { prepare, incidentFor } from "./learning/incidents";
 
@@ -488,7 +489,7 @@ function App() {
                   <div key={i} className={m.user ? "question" : "answer"}>
                     {m.source && <div className="tutor-note">{m.source}</div>}
                     {m.cmd && <code>$ {m.cmd}</code>}
-                    {m.text}
+                    {m.user ? m.text : <TutorReply text={m.text} />}
                   </div>
                 ))}
                 {busy && (

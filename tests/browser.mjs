@@ -151,7 +151,12 @@ try {
           }),
         },
       });
-    return route.fulfill({ json: { answer: "Gemini test reply" } });
+    return route.fulfill({
+      json: {
+        answer:
+          "Gemini test reply\n```bash\necho 'hello world'\n```\n```bash\nfor i in a b; do\n  echo \"$i\"\ndone\n```",
+      },
+    });
   });
   await page.reload();
   await click("Learning progress");
@@ -176,6 +181,22 @@ try {
   };
   await ask("Why did this fail?");
   await page.getByText("Gemini test reply").waitFor();
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => (window.copied = text),
+        readText: async () => window.copied,
+      },
+    }),
+  );
+  const copy = page.locator(".snippet button");
+  assert.equal(await copy.count(), 2);
+  await copy.nth(1).click();
+  await page.getByText("Copied", { exact: true }).waitFor();
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    'for i in a b; do\n  echo "$i"\ndone',
+  );
   assert.ok(!JSON.stringify(requests).includes("private-file"));
   assert.match(requests[0].context[0], /No such file/);
   await ask("What next?");

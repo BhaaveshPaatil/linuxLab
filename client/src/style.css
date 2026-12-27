@@ -1,4 +1,42 @@
 @import "tailwindcss";
+.snippet {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.snippet > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 8px 3px 13px;
+  background: var(--bar);
+  color: var(--dim);
+  font-size: 12px;
+}
+.snippet button {
+  color: var(--text);
+  font-size: 12px;
+}
+.snippet pre,
+.inline-command {
+  font:
+    13px/1.65 "JetBrains Mono Variable",
+    monospace;
+  color: var(--green);
+}
+.snippet pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  user-select: all;
+}
+.inline-command {
+  background: var(--bar);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
 .script-editor {
   width: min(620px, 95%);
   box-shadow: 0 16px 60px #0003;
