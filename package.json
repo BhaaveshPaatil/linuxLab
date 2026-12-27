@@ -5,9 +5,10 @@
   "scripts": {
     "test": "node --import tsx --test tests/*.test.ts",
     "dev": "vite",
+    "ssh": "npm run build && tsx server/src/ssh/companion.ts",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test:live": "node --import tsx tests/live-browser.mjs"
+    "test:live": "node --import tsx tests/live-browser.mjs && node --import tsx tests/companion-browser.mjs"
   },
   "repository": {
     "type": "git",

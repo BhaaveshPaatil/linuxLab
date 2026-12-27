@@ -1,37 +1,46 @@
-# Live SSH and EC2
+# Phase 7 · Personal SSH workspace
 
-Live SSH opens a separate page at `/?ssh`. The simulator, AI tutor, progress tracking and reset controls are absent there. Commands typed into a connected terminal run on the actual server. Use an authorized, least-privilege test account.
+Each person runs a separate companion under their own OS account. The hosted Live SSH page gives setup instructions. It cannot open a tunnel or accept a PEM through the app. There is no shared cloud relay, account database or server list. No Vercel, Gemini, GitHub login or AWS API keys are needed for SSH. Retire any old SSH environment variables and restrict access to previous deployments if you previously enabled a hosted gateway.
 
-## Configure a local gateway
+## Install on each computer
 
-1. Use Node 24, run `npm ci`, and create `.env` from `.env.example` only if it is missing. Preserve existing keys.
-2. In EC2, select your running instance. Copy the hostname and login username from **Connect → SSH client**. Ubuntu images usually use `ubuntu`. Amazon Linux usually uses `ec2-user`. Only allow SSH from the gateway's own trusted network address.
-3. From **Actions → Monitor and troubleshoot → Get system log**, find `BEGIN SSH HOST KEY FINGERPRINTS`. Copy the entire SHA256 value for the ED25519 host key when available. The host key identifies the machine. The login key pair has a different fingerprint. If there is a mismatch, stop and independently confirm which host key the server offers. See [AWS connection prerequisites](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connection-prereqs-general.html).
-4. For the shortest setup, paste your EC2 command into `SSH_COMMAND` and leave SSH_HOST and SSH_USERNAME blank. For example, use `SSH_COMMAND=ssh -i "my-key.pem" ubuntu@ec2-192-0-2-10.example.com`. This sets the host, username and port (default 22). Only the destination is used. You still need SSH_ORIGIN, SSH_HOST_KEY_SHA256 and SSH_ACCESS_TOKEN.
+Use a trusted checkout, Node.js 24 and a private browser profile without extensions. Review the code and dependencies before running them with access to your files. For a new checkout run these commands once.
 
-Alternatively, leave SSH_COMMAND blank and set these variables separately. Replace example values and keep the file private.
-
-```dotenv
-SSH_ORIGIN=http://localhost:5173
-SSH_HOST=ec2-192-0-2-10.example.com
-SSH_PORT=22
-SSH_USERNAME=ubuntu
-SSH_HOST_KEY_SHA256=SHA256:REPLACE_WITH_TRUSTED_HOST_FINGERPRINT
-SSH_ACCESS_TOKEN=REPLACE_WITH_A_RANDOM_64_CHARACTER_HEX_TOKEN
+```sh
+git clone https://github.com/BhaaveshPaatil/linuxLab.git
+cd linuxLab
+npm ci
 ```
 
-Generate a token if the field is empty with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` in your own private terminal. Use a different token per environment. Never use AWS API credentials or an SSH private key as the gateway token. Keep private key files outside the repository.
+From the project folder start a workspace.
 
-5. Restart `npm run dev`. Use the exact origin shown in your browser, without a trailing slash. If the port changes, update SSH_ORIGIN and restart again. Local HTTP is limited to loopback. A remote deployment requires HTTPS.
-6. Click **Live SSH** in the toolbar. Enter the gateway token, then verify the displayed server. Optionally paste the EC2 connection line, such as `ssh -i "my-key.pem" ubuntu@ec2-192-0-2-10.example.com`. Only the destination, -p and -i fields are parsed. No shell is invoked. The destination must match the configured target.
-7. Choose the actual .pem or OpenSSH private key file using the browser file picker. A pasted filename cannot grant access to that file. Enter a passphrase only for an encrypted key. Click **Connect to live server** and check the live warning. Use **Disconnect** when done.
+```sh
+npm run ssh
+```
 
-## Trust and deployment
+On Windows use npm.cmd if PowerShell blocks npm.ps1. The command builds the client and starts the companion on a random loopback port. The build needs development dependencies. Do not run this on a shared server, tunnel its port, redirect its console to a log or share its pairing code.
 
-The gateway authenticates the operator with the token and accepts one configured host, port and username. It receives the key and optional passphrase in memory, verifies the SSH host key and requests a PTY using public-key authentication. Use only a trusted gateway you control. The browser and Node process handle the credentials in memory. LinuxLab does not intentionally save them to disk, localStorage or a database. Avoid body logging, session recording or third-party analytics on this route. Never share the token, private key or passphrase in chat.
+1. Open the printed http://127.0.0.1 address including the port and /?ssh. Type the pairing code there. It is private for that process and changes on restart.
+2. Paste the SSH command from your instance's **Connect → SSH client** panel. For example, `ssh -i "lab.pem" student@your.public.hostname`. Only a non-root username, public IPv4 destination and port 22 are supported. The parser extracts fields without executing the pasted string. The filename grants no file access.
+3. In the trusted EC2 console open **Actions → Monitor and troubleshoot → Get system log**. Find **BEGIN SSH HOST KEY FINGERPRINTS** and copy the complete SHA256 host fingerprint, preferably ED25519. This is separate from the login key pair. If absent, obtain it from a trusted administrator or authenticated console. See [AWS connection prerequisites](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connection-prereqs-general.html).
+4. Review the username, resolved IP and expected fingerprint. Select the PEM or OpenSSH key from your computer, enter its passphrase if encrypted, and connect. The SSH handshake must match the pinned fingerprint before login. On mismatch stop and independently verify the offered host key and algorithm. Never disable verification.
+5. Click **Disconnect** when finished. Close the local tab and press Ctrl+C in the companion console to end all connections and invalidate the pairing code. Clear your clipboard and terminal scrollback on a shared screen.
 
-Each socket has a separate SSH client. The gateway closes idle sessions after ten minutes without terminal input. Shell output does not reset this timer. It limits concurrent sockets and connection attempts per process. Closing the session does not guarantee that remote jobs have stopped.
+## Security review and boundaries
 
-Vite development and preview run the gateway locally. The optional Vercel function in `api/ssh.ts` requires [WebSocket support with Fluid compute](https://vercel.com/docs/functions/websockets) and the same variables with SSH_ORIGIN set to the exact HTTPS production origin. Configure only in a trusted environment. Function duration limits can end live sessions. If the gateway cannot reach the instance over an approved network path, keep Live SSH local. Avoid opening SSH to the whole internet. Keep these variables unset to disable hosted SSH. A static build alone cannot host the gateway.
+- The local page reads the selected key and sends it to the local Node process over a loopback WebSocket. The companion uses it in memory for SSH authentication. The remote host receives proof of key possession. LinuxLab does not intentionally persist the key, passphrase or terminal transcript. The hosted app, Gemini and other companions receive none of these through this flow.
+- The browser and local process must be trusted. JavaScript cannot guarantee immediate memory erasure. Malware, extensions, local debugging, crash dumps, swap, clipboard history or a compromised build can expose secrets. The remote machine may retain shell history or audit logs. Prefer native OpenSSH with hardware-backed credentials for privileged production work.
+- A fresh 256-bit pairing secret, exact Host and Origin checks, loopback binding, restrictive content policy and per-socket SSH clients separate workspaces. Use separate OS accounts. Anyone with local access and the pairing code can open sessions with their own credentials. There is no centralized identity or revocation service.
+- Public IPv4 checks reject private, link-local, metadata and reserved destinations. DNS results are checked and a single numeric address is used for the handshake. These checks only constrain the first connection. They cannot limit commands, network access or AWS permissions inside a remote shell.
+- Maximum five concurrent sockets and twenty connection attempts per minute per process. Idle timeout is ten minutes, absolute limit one hour. Disconnecting closes the channel. Background tasks may continue. Paste requires review and blocks multiline or control-character input. Review every command before sending it.
+- The older Vite fixed-destination test mode remains local only. The companion does not use those environment variables. Never put a key in this repository, chat, environment settings or web hosting.
 
-Run `npm test`, `npm run build`, then `npm run test:live` with Chrome installed. Tests generate disposable keys and a local SSH echo service. They do not connect to AWS.
+## EC2 cost controls
+
+Use a dedicated training account and a low-privilege OS user without sudo. Default image users may have unrestricted sudo. Allow inbound TCP 22 only from your current trusted public IP. Use a separate key for each learner and remove access when training ends. Keep AWS credentials off the host. Avoid an instance role for shell practice and [disable metadata access](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-metadata-options.html) if your workload allows it.
+
+Set [AWS Budgets alerts](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html) and a separate automatic stop schedule for training instances. Alerts can lag and do not cap spending. Disconnecting does not stop an instance. Check [EC2 lifecycle charges](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html) and review storage, snapshots, public addresses and other resources separately. LinuxLab does not provision, stop or terminate AWS resources.
+
+## Verification
+
+Run `npm test`, `npm run build`, `node tests/browser.mjs` and `npm run test:live` with Chrome installed. Tests use generated keys and a disposable local SSH fixture. The companion browser test redirects its test SSH transport to the fixture in the test process only. No live AWS account is exercised.

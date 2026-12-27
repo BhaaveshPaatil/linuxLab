@@ -17,6 +17,7 @@ type Target = {
   port: number;
   username: string;
   fingerprint: string;
+  address?: string;
 };
 function Remote({
   socket,
@@ -89,7 +90,7 @@ function Remote({
         ref={node}
       />
       <div className="live-line">
-        <span>Auto-disconnect after 10 minutes without input</span>
+        <span>10 min idle · 1 hour maximum · EC2 billing continues</span>
         <button onClick={() => pasteClipboard(insert)}>Paste</button>
         <button onClick={disconnect}>
           <Unplug />
@@ -110,6 +111,7 @@ export function Live() {
     | "connecting"
     | "ready"
   >("checking");
+  const [workspace, setWorkspace] = useState(false);
   const [target, setTarget] = useState<Target>();
   const [error, report] = useState("");
   const socket = useRef<WebSocket | null>(null);
@@ -131,7 +133,10 @@ export function Live() {
     document.title = "Live SSH · LinuxLab";
     fetch("/api/ssh", { cache: "no-store" })
       .then((r) => r.json())
-      .then((v) => setState(v.enabled && secure ? "locked" : "disabled"))
+      .then((v) => {
+        setWorkspace(local && v.workspace === true);
+        setState(v.enabled && secure && local ? "locked" : "disabled");
+      })
       .catch(() => setState("disabled"));
     const leave = () => disconnect();
     window.addEventListener("pagehide", leave);
@@ -152,6 +157,10 @@ export function Live() {
     ws.binaryType = "arraybuffer";
     setState("opening");
     let secret = token.value.trim();
+    const fingerprint = String(
+      new FormData(form).get("fingerprint") ?? "",
+    ).trim();
+    const submitted = String(new FormData(form).get("command") ?? "");
     form.reset();
     const timer = setTimeout(() => {
       if (socket.current === ws) disconnect("Gateway timed out");
@@ -160,7 +169,13 @@ export function Live() {
       if (socket.current !== ws || typeof event.data !== "string") return;
       const message = JSON.parse(event.data);
       if (message.type === "locked") {
-        ws.send(JSON.stringify({ type: "unlock", token: secret }));
+        ws.send(
+          JSON.stringify({
+            type: "unlock",
+            token: secret,
+            ...(workspace ? { command: submitted, fingerprint } : {}),
+          }),
+        );
         secret = "";
       }
       if (message.type === "target") {
@@ -176,7 +191,7 @@ export function Live() {
       clearTimeout(timer);
       if (socket.current === ws)
         disconnect(
-          "Connection closed. Check SSH_ORIGIN, the server and gateway limits.",
+          "Connection closed. Check your local companion and session limits.",
         );
     };
   }
@@ -185,7 +200,8 @@ export function Live() {
     if (!target || !ws) return;
     report("");
     try {
-      const parsed = command.trim() ? destination(command) : undefined;
+      const parsed =
+        !workspace && command.trim() ? destination(command) : undefined;
       if (
         parsed &&
         (parsed.host !== target.host.toLowerCase() ||
@@ -232,7 +248,10 @@ export function Live() {
   return (
     <div className="app live">
       <header>
-        <a href="./" onClick={() => socket.current && disconnect()}>
+        <a
+          href={workspace ? "https://linux-lab-virid.vercel.app/" : "./"}
+          onClick={() => socket.current && disconnect()}
+        >
           <ArrowLeft size={17} />
           Simulation
         </a>
@@ -262,28 +281,32 @@ export function Live() {
           {state === "checking" && <p>Checking gateway…</p>}
           {state === "disabled" && (
             <>
-              <h2>SSH gateway is off</h2>
+              <h2>Connect from your computer</h2>
               <p>
-                <a
-                  href="https://github.com/BhaaveshPaatil/linuxLab/blob/main/docs/SSH.md"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Open EC2 setup and security guide ↗
-                </a>
-              </p>
-              <p>
-                {local
-                  ? "Fill in the SSH settings in the project’s .env file. Restart npm run dev, then reload this page."
-                  : "The owner must configure the SSH gateway on an HTTPS deployment."}
+                Keep your key on your device. Run the local companion from your
+                LinuxLab checkout with Node 24.
               </p>
               <code>
-                SSH_COMMAND or SSH_HOST · SSH_PORT · SSH_USERNAME
+                npm ci
                 <br />
-                SSH_HOST_KEY_SHA256 · SSH_ACCESS_TOKEN
-                <br />
-                SSH_ORIGIN = {location.origin}
+                npm run ssh
               </code>
+              <p>
+                Open the printed 127.0.0.1 address and enter your private
+                pairing code there. Paste your SSH command, verify the server
+                fingerprint and select your PEM file locally.
+              </p>
+              <p>
+                Public IPv4 · Port 22 · Non-root users only. Disconnecting does
+                not stop EC2 billing.
+              </p>
+              <a
+                href="https://github.com/BhaaveshPaatil/linuxLab/blob/main/docs/SSH.md"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Installation and EC2 security guide ↗
+              </a>
             </>
           )}
           {state === "locked" && (
@@ -295,7 +318,7 @@ export function Live() {
               }}
             >
               <label>
-                Gateway access token
+                {workspace ? "Local pairing code" : "Gateway access token"}
                 <input
                   name="token"
                   type="password"
@@ -304,9 +327,35 @@ export function Live() {
                   maxLength={128}
                 />
               </label>
+              {workspace && (
+                <>
+                  <label>
+                    SSH command
+                    <input
+                      name="command"
+                      maxLength={1024}
+                      required
+                      placeholder='ssh -i "key.pem" ubuntu@host.example.com'
+                    />
+                  </label>
+                  <label>
+                    Trusted server fingerprint
+                    <input
+                      name="fingerprint"
+                      required
+                      maxLength={60}
+                      placeholder="SHA256:…"
+                    />
+                  </label>
+                  <p>
+                    Use the server host fingerprint from the EC2 system log.
+                    Port 22 only. Never share the pairing code.
+                  </p>
+                </>
+              )}
               <button>
                 <LockKeyhole />
-                Unlock server
+                {workspace ? "Review destination" : "Unlock server"}
               </button>
             </form>
           )}
@@ -323,29 +372,37 @@ export function Live() {
               }}
             >
               <h2>
-                <ShieldCheck size={17} /> Authorized destination
+                <ShieldCheck size={17} /> Review server before connecting
               </h2>
               <code>
                 {target.username}@{target.host}:{target.port}
                 <br />
+                {target.address && (
+                  <>
+                    Pinned IP {target.address}
+                    <br />
+                  </>
+                )}
                 {target.fingerprint}
               </code>
-              <label>
-                EC2 SSH command (optional)
-                <input
-                  placeholder={'ssh -i "key.pem" ubuntu@host'}
-                  value={command}
-                  maxLength={1024}
-                  onChange={(e) => {
-                    edit(e.target.value);
-                    try {
-                      setHint(destination(e.target.value).key);
-                    } catch {
-                      setHint("");
-                    }
-                  }}
-                />
-              </label>
+              {!workspace && (
+                <label>
+                  EC2 SSH command (optional)
+                  <input
+                    placeholder={'ssh -i "key.pem" ubuntu@host'}
+                    value={command}
+                    maxLength={1024}
+                    onChange={(e) => {
+                      edit(e.target.value);
+                      try {
+                        setHint(destination(e.target.value).key);
+                      } catch {
+                        setHint("");
+                      }
+                    }}
+                  />
+                </label>
+              )}
               <label>
                 Private key {hint ? "· Select " + hint : "(.pem or OpenSSH)"}
                 <input name="keyfile" type="file" required />
@@ -360,9 +417,9 @@ export function Live() {
                 />
               </label>
               <p>
-                The gateway receives your key in memory to authenticate this
-                session. Use only a gateway you trust. The app does not save
-                your key.
+                Only this local process receives your key in memory. Confirm the
+                destination above. Commands can change real resources and incur
+                charges.
               </p>
               <button>
                 <Server />

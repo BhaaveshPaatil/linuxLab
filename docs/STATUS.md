@@ -11,7 +11,8 @@
 - [x] Phase 3 · Local Express Gemini API, contextual questions, error summaries, per-conversation caching and rate limits
 - [x] Phase 4 · 56 guided lessons, eight challenges, optional Gemini bonus drills, interview rounds and local progress dashboard
 - [x] Phase 5 · Virtual packages, processes, services, networking, bounded shell scripts, script editor and seven debugging cases
-- [x] Phase 6 · Separate Live SSH page, authenticated gateway, host verification, local integration tests and optional Vercel endpoint
+- [x] Phase 6 · Separate Live SSH page, authenticated gateway, host verification, local integration tests
+- [x] Phase 7 · Per-user local SSH companion with private pairing, public IPv4 filtering, destination review and local key selection. Hosted SSH disabled.
 - [ ] Verify a real authorized EC2 instance and hosted deployment
 
 ## Scope

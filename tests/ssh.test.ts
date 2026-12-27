@@ -45,8 +45,9 @@ test(
     const env = { ...f.env, SSH_ORIGIN: origin };
     assert.equal(configuration(env, true), null);
     assert.equal(configuration({ ...env, SSH_HOST_KEY_SHA256: "" }), null);
-    assert.ok(
+    assert.equal(
       configuration({ ...env, SSH_ORIGIN: "https://lab.example.com" }, true),
+      null,
     );
     const config = configuration(env)!;
     const shortcut = {

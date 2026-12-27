@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import type { Server } from "node:http";
 import ssh2, { type ClientChannel } from "ssh2";
 import { WebSocketServer, WebSocket } from "ws";
+import { publicDestination } from "./public.js";
 import { destination } from "../../../shared/destination.js";
 
 export function configuration(
@@ -26,9 +27,10 @@ export function configuration(
     const url = new URL(origin);
     local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
     if (
+      hosted ||
+      !local ||
       url.origin !== origin ||
-      (url.protocol !== "https:" &&
-        (hosted || !local || url.protocol !== "http:"))
+      !["http:", "https:"].includes(url.protocol)
     )
       return null;
   } catch {
@@ -46,7 +48,12 @@ export function configuration(
     return null;
   return { origin, local, host, username, port, token, fingerprint };
 }
-type Config = NonNullable<ReturnType<typeof configuration>>;
+type Fixed = NonNullable<ReturnType<typeof configuration>>;
+export type Workspace = Pick<Fixed, "origin" | "token"> & {
+  local: true;
+  workspace: true;
+};
+type Config = Fixed | Workspace;
 export function fingerprint(raw: Buffer) {
   return (
     "SHA256:" +
@@ -62,6 +69,15 @@ function session(ws: WebSocket, config: Config, idleMs: number) {
   let channel: ClientChannel | undefined;
   let state: "locked" | "authorized" | "connecting" | "ready" | "closed" =
     "locked";
+  let target:
+    | (Pick<Fixed, "host" | "port" | "username" | "fingerprint"> & {
+        address?: string;
+      })
+    | undefined;
+  const lifetime = setTimeout(
+    () => finish("Session limit reached"),
+    60 * 60 * 1000,
+  );
   let mismatch = false;
   const send = (data: object) => {
     if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(data));
@@ -70,6 +86,7 @@ function session(ws: WebSocket, config: Config, idleMs: number) {
   function finish(reason: string) {
     if (state === "closed") return;
     state = "closed";
+    clearTimeout(lifetime);
     clearTimeout(timeout);
     channel?.destroy();
     client.destroy();
@@ -99,7 +116,7 @@ function session(ws: WebSocket, config: Config, idleMs: number) {
   ws.on("close", () => finish("Disconnected"));
   ws.on("error", () => finish("Connection error"));
   send({ type: "locked" });
-  ws.on("message", (data, binary) => {
+  ws.on("message", async (data, binary) => {
     try {
       if (binary) return finish("Invalid message");
       const message = JSON.parse(data.toString());
@@ -113,17 +130,29 @@ function session(ws: WebSocket, config: Config, idleMs: number) {
           return finish("Access denied");
         state = "authorized";
         arm(120000, "Connection form timed out");
-        const { host, port, username, fingerprint } = config;
-        send({ type: "target", host, port, username, fingerprint });
+        if ("workspace" in config) {
+          try {
+            target = await publicDestination(
+              message.command,
+              message.fingerprint,
+            );
+          } catch (e) {
+            return finish((e as Error).message);
+          }
+          if (ws.readyState !== WebSocket.OPEN || state !== "authorized")
+            return;
+        } else target = config;
+        const { host, port, username, fingerprint, address } = target;
+        send({ type: "target", host, port, username, fingerprint, address });
         return;
       }
-      if (state === "authorized") {
+      if (state === "authorized" && target) {
         const { privateKey, passphrase, host, port, username } = message;
         if (
           message.type !== "connect" ||
-          host !== config.host ||
-          port !== config.port ||
-          username !== config.username ||
+          host !== target.host ||
+          port !== target.port ||
+          username !== target.username ||
           typeof privateKey !== "string" ||
           !privateKey.length ||
           privateKey.length > 32768 ||
@@ -154,9 +183,9 @@ function session(ws: WebSocket, config: Config, idleMs: number) {
           );
         });
         client.connect({
-          host: config.host,
-          port: config.port,
-          username: config.username,
+          host: target.address ?? target.host,
+          port: target.port,
+          username: target.username,
           privateKey,
           passphrase: passphrase || undefined,
           authHandler: ["publickey"],
@@ -164,7 +193,7 @@ function session(ws: WebSocket, config: Config, idleMs: number) {
           readyTimeout: 15000,
           keepaliveInterval: 15000,
           hostVerifier: (key: Buffer) => {
-            mismatch = fingerprint(key) !== config.fingerprint;
+            mismatch = fingerprint(key) !== target?.fingerprint;
             return !mismatch;
           },
         });
@@ -221,7 +250,11 @@ export function attachGateway(
     const reject = () =>
       socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
     if (
-      !config ||
+      !config?.local ||
+      ("workspace" in config &&
+        (!config.local ||
+          !/^http:\/\/127\.0\.0\.1:\d+$/.test(config.origin) ||
+          !/^[a-f0-9]{64}$/.test(config.token))) ||
       req.headers.origin !== config.origin ||
       req.headers.host !== new URL(config.origin).host
     )

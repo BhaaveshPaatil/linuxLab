@@ -1,12 +1,9 @@
 import { createServer } from "node:http";
-import { attachGateway, configuration } from "../server/src/ssh/gateway.js";
-const config = configuration(process.env, true);
-const server = createServer((_req, res) => {
+// Hosted pages never accept SSH credentials or upgrade to a tunnel.
+export default createServer((_req, res) => {
   res.writeHead(200, {
     "Content-Type": "application/json",
     "Cache-Control": "no-store",
   });
-  res.end(JSON.stringify({ enabled: !!config }));
+  res.end(JSON.stringify({ enabled: false }));
 });
-attachGateway(server, config);
-export default server;

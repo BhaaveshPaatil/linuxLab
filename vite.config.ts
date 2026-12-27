@@ -17,13 +17,13 @@ function install(server: ViteDevServer | PreviewServer) {
   );
   const http = server.httpServer;
   const supported = http instanceof HttpServer || http instanceof HttpsServer;
-  if (supported) attachGateway(http, ssh);
+  if (supported) attachGateway(http, ssh?.local ? ssh : null);
   server.middlewares.use("/api/ssh", (_req, res) => {
     res.writeHead(200, {
       "Content-Type": "application/json",
       "Cache-Control": "no-store",
     });
-    res.end(JSON.stringify({ enabled: !!ssh && supported }));
+    res.end(JSON.stringify({ enabled: !!ssh?.local && supported }));
   });
 }
 export default defineConfig({
