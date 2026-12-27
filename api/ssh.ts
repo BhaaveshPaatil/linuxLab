@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { attachGateway, configuration } from "../server/src/ssh/gateway.ts";
+import { attachGateway, configuration } from "../server/src/ssh/gateway.js";
 const config = configuration(process.env, true);
 const server = createServer((_req, res) => {
   res.writeHead(200, {

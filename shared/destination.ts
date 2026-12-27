@@ -1,6 +1,6 @@
 // Extract EC2 connection details without invoking a shell or reading a key path.
 export function destination(command: string) {
-  const tokens = command.trim().match(/"[^"]*"|'[^']*'|[^\s'"]+/g) ?? [];
+  const tokens: string[] = command.trim().match(/"[^"]*"|'[^']*'|[^\s'"]+/g) ?? [];
   const invalid = (): never => {
     throw Error(
       'Use ssh [-i "file.pem"] [-p port] user@host without extra commands.',

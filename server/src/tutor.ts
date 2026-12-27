@@ -1,5 +1,5 @@
 import express from "express";
-import { sensitive } from "../../shared/privacy.ts";
+import { sensitive } from "../../shared/privacy.js";
 
 const instruction = [
   "You are the LinuxLab tutor for a beginner in a simulated Ubuntu or generic Linux shell. Match the profile in context.",

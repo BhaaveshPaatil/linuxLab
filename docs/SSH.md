@@ -34,4 +34,4 @@ Each socket has a separate SSH client. The gateway closes idle sessions after te
 
 Vite development and preview run the gateway locally. The optional Vercel function in `api/ssh.ts` requires [WebSocket support with Fluid compute](https://vercel.com/docs/functions/websockets) and the same variables with SSH_ORIGIN set to the exact HTTPS production origin. Configure only in a trusted environment. Function duration limits can end live sessions. If the gateway cannot reach the instance over an approved network path, keep Live SSH local. Avoid opening SSH to the whole internet. Keep these variables unset to disable hosted SSH. A static build alone cannot host the gateway.
 
-Run `npm test`, `npm run build`, then `node tests/live-browser.mjs` with Chrome installed. Tests generate disposable keys and a local SSH echo service. They do not connect to AWS.
+Run `npm test`, `npm run build`, then `npm run test:live` with Chrome installed. Tests generate disposable keys and a local SSH echo service. They do not connect to AWS.

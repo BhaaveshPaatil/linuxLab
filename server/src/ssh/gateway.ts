@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import type { Server } from "node:http";
 import ssh2, { type ClientChannel } from "ssh2";
 import { WebSocketServer, WebSocket } from "ws";
-import { destination } from "../../../shared/destination.ts";
+import { destination } from "../../../shared/destination.js";
 
 export function configuration(
   env: Record<string, string | undefined>,

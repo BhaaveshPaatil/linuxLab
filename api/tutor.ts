@@ -1,5 +1,5 @@
 import express from "express";
-import { tutor } from "../server/src/tutor.ts";
+import { tutor } from "../server/src/tutor.js";
 
 // Vercel routes both GET (configuration status) and POST (questions) here.
 const app = express();
