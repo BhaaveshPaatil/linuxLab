@@ -197,6 +197,21 @@ try {
     await page.evaluate(() => navigator.clipboard.readText()),
     'for i in a b; do\n  echo "$i"\ndone',
   );
+  await click("Paste command");
+  await page.getByTitle("Close editor").waitFor();
+  assert.equal(
+    await page.locator("dialog textarea").inputValue(),
+    await page.evaluate(() => window.copied),
+  );
+  await click("Close editor");
+  await page.evaluate(() => navigator.clipboard.writeText("echo pastecheck\n"));
+  await click("Paste command");
+  await page
+    .locator(".xterm-rows:visible")
+    .getByText("echo pastecheck", { exact: false })
+    .first()
+    .waitFor();
+  await page.keyboard.press("Control+c");
   assert.ok(!JSON.stringify(requests).includes("private-file"));
   assert.match(requests[0].context[0], /No such file/);
   await ask("What next?");

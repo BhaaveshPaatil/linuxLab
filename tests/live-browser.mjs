@@ -42,7 +42,15 @@ try {
   await page.getByText("Connect to live server").click();
   await page.getByText("LIVE SERVER", { exact: true }).waitFor();
   await page.locator(".xterm-rows").getByText("Test shell ready").waitFor();
-  await page.keyboard.type("hello");
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: { readText: async () => "hello\n" },
+    }),
+  );
+  page.once("dialog", (d) => d.dismiss());
+  await page.getByText("Paste", { exact: true }).click();
+  page.once("dialog", (d) => d.accept());
+  await page.getByText("Paste", { exact: true }).click();
   await page
     .locator(".xterm-rows")
     .getByText("hello", { exact: true })

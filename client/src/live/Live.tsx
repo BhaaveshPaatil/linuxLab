@@ -1,3 +1,4 @@
+import { capturePaste, commandText, pasteClipboard } from "../paste";
 import { useEffect, useRef, useState } from "react";
 import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
@@ -24,6 +25,20 @@ function Remote({
   socket: WebSocket;
   disconnect: () => void;
 }) {
+  const terminal = useRef<Terminal | null>(null);
+  function insert(raw: string) {
+    const text = commandText(raw);
+    if (
+      text &&
+      confirm(
+        "Send this input to the live server? Review the command first.\n\n" +
+          text,
+      )
+    ) {
+      terminal.current?.paste(text);
+      terminal.current?.focus();
+    }
+  }
   const node = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const term = new Terminal({
@@ -36,6 +51,7 @@ function Remote({
     const fit = new FitAddon();
     term.loadAddon(fit);
     term.open(node.current!);
+    terminal.current = term;
     const send = (data: object) => {
       if (socket.readyState === WebSocket.OPEN)
         socket.send(JSON.stringify(data));
@@ -61,14 +77,20 @@ function Remote({
     return () => {
       socket.removeEventListener("message", write);
       observer.disconnect();
+      terminal.current = null;
       term.dispose();
     };
   }, [socket]);
   return (
     <>
-      <div className="live-terminal" ref={node} />
+      <div
+        className="live-terminal"
+        onPasteCapture={(e) => capturePaste(e, insert)}
+        ref={node}
+      />
       <div className="live-line">
         <span>Auto-disconnect after 10 minutes without input</span>
+        <button onClick={() => pasteClipboard(insert)}>Paste</button>
         <button onClick={disconnect}>
           <Unplug />
           Disconnect
@@ -241,6 +263,15 @@ export function Live() {
           {state === "disabled" && (
             <>
               <h2>SSH gateway is off</h2>
+              <p>
+                <a
+                  href="https://github.com/BhaaveshPaatil/linuxLab/blob/main/docs/SSH.md"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Open EC2 setup and security guide ↗
+                </a>
+              </p>
               <p>
                 {local
                   ? "Fill in the SSH settings in the project’s .env file. Restart npm run dev, then reload this page."

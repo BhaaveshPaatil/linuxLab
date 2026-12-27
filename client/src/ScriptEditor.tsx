@@ -4,16 +4,19 @@ import { home } from "./simulator/filesystem";
 import type { Shell } from "./simulator/shell";
 
 export function ScriptEditor({
+  initial,
   shell,
   close,
 }: {
+  initial?: string;
   shell: Shell;
   close: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState("~/demo.sh");
   const [code, setCode] = useState(
-    '#!/bin/bash\nfor stage in build test deploy; do\n  echo "$stage"\ndone\n',
+    initial ??
+      '#!/bin/bash\nfor stage in build test deploy; do\n  echo "$stage"\ndone\n',
   );
   const [message, report] = useState("");
   const [loaded, remember] = useState("");

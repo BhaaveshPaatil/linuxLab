@@ -1,3 +1,5 @@
+import { ClipboardPaste } from "lucide-react";
+import { capturePaste, commandText, pasteClipboard } from "./paste";
 import { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -109,6 +111,17 @@ function App() {
   const [query, edit] = useState("");
   const learning = useLearning();
   const { mode, task, stats, tutorTask } = learning;
+  const [script, setScript] = useState<string>();
+  function insertCommand(raw: string) {
+    const text = commandText(raw, (value) => {
+      setScript(value);
+      open("Script editor");
+    });
+    if (text) {
+      tab.term?.paste(text);
+      tab.term?.focus();
+    }
+  }
   const [modal, open] = useState("");
   const {
     messages,
@@ -315,6 +328,12 @@ function App() {
               <Plus />
             </button>
             <div className="grow" />
+            <button
+              title="Paste command"
+              onClick={() => pasteClipboard(insertCommand)}
+            >
+              <ClipboardPaste />
+            </button>
             <button title="Script editor" onClick={() => open("Script editor")}>
               <FileCode2 />
             </button>
@@ -347,7 +366,10 @@ function App() {
               <PanelRight />
             </button>
           </div>
-          <div className="grow relative m-5 min-h-0">
+          <div
+            className="grow relative m-5 min-h-0"
+            onPasteCapture={(e) => capturePaste(e, insertCommand)}
+          >
             {tabs.map((t) => (
               <Console
                 key={t.id}
@@ -543,8 +565,10 @@ function App() {
         </aside>
         {modal === "Script editor" && (
           <ScriptEditor
+            initial={script}
             shell={tab.shell}
             close={() => {
+              setScript(undefined);
               open("");
               requestAnimationFrame(() => tab.term?.focus());
             }}
