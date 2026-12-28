@@ -1,275 +1,400 @@
 [
   {
-    "id": "scenario-identity",
+    "id": "lab-identity",
     "guide": "identity",
     "title": "Wrong deployment user",
-    "question": "A build created files under an unexpected owner. Which command shows the effective username of this shell?",
-    "answer": "whoami",
-    "options": [
-      "hostname",
+    "brief": "A deployment ran under an unexpected account. Leave a record for the build team.",
+    "inspect": "Identify the effective user.",
+    "goal": "Save just the username in ~/owner.txt.",
+    "commands": [
       "whoami",
-      "pwd"
+      "id"
     ],
-    "reason": "whoami shows the account used for this command. The host and path can stay the same when the user changes."
+    "match": "student",
+    "first": "whoami",
+    "last": "whoami > ~/owner.txt",
+    "file": "owner.txt",
+    "expected": "student",
+    "hint": "Check the effective account rather than the machine name.",
+    "tip": "Redirect the username into a file using >."
   },
   {
-    "id": "scenario-paths",
+    "id": "lab-paths",
     "guide": "paths",
     "title": "Lost in a checkout",
-    "question": "A relative path failed after a script changed directories. How do you confirm your current location without moving?",
-    "answer": "pwd",
-    "options": [
-      "pwd",
-      "cd ~",
-      "ls -a"
-    ],
-    "reason": "pwd prints the absolute working directory. Changing directories first would hide the cause."
-  },
-  {
-    "id": "scenario-files",
-    "guide": "files",
-    "title": "Missing configuration",
-    "question": "A service expects a file starting with host somewhere under /etc. Which search includes nested directories?",
-    "answer": "find /etc -name \"host*\"",
-    "options": [
-      "ls /etc",
-      "cat /etc/os-release",
-      "find /etc -name \"host*\""
-    ],
-    "reason": "find descends into subdirectories. Quotes keep the shell from expanding the wildcard early."
-  },
-  {
-    "id": "scenario-text",
-    "guide": "text",
-    "title": "Duplicate alert labels",
-    "question": "Your log levels are INFO, ERROR, INFO. Which pipeline prints each severity once even when duplicates are separated?",
-    "answer": "cut -d \" \" -f 1 /var/log/app.log | sort | uniq",
-    "options": [
-      "cut -d \" \" -f 1 /var/log/app.log | uniq",
-      "sort /var/log/app.log",
-      "cut -d \" \" -f 1 /var/log/app.log | sort | uniq"
-    ],
-    "reason": "Extract the field first. Sorting puts equal labels next to each other so uniq can remove repeats."
-  },
-  {
-    "id": "scenario-permissions",
-    "guide": "permissions",
-    "title": "Private deployment notes",
-    "question": "An existing file should be readable and writable by its owner only. Which mode achieves that?",
-    "answer": "chmod 600 ~/notes",
-    "options": [
-      "chmod 600 ~/notes",
-      "chmod 640 ~/notes",
-      "chmod 400 ~/notes"
-    ],
-    "reason": "The first digit gives the owner read and write. Both other digits must be zero. Mode 400 also removes owner write access."
-  },
-  {
-    "id": "scenario-packages",
-    "guide": "packages",
-    "title": "Stale package index",
-    "question": "A new package is absent from the local index. Which step refreshes available package metadata?",
-    "answer": "sudo apt update",
-    "options": [
-      "apt list --installed",
-      "sudo apt update",
-      "systemctl list-units"
-    ],
-    "reason": "Refreshing metadata lets the package manager discover newer releases. Listing installed packages only shows local inventory."
-  },
-  {
-    "id": "scenario-services",
-    "guide": "services",
-    "title": "Port already occupied",
-    "question": "A second web server cannot bind port 80. Which command shows listening TCP ports and available process details?",
-    "answer": "ss -ltnp",
-    "options": [
-      "ss -ltnp",
-      "ip route",
-      "systemctl list-units"
-    ],
-    "reason": "Look for port 80 and its owner before restarting anything. A list of services cannot tell you which socket each owns."
-  },
-  {
-    "id": "scenario-network",
-    "guide": "network",
-    "title": "Works by address only",
-    "question": "The repository responds by IP but fails by hostname. Which check isolates DNS resolution?",
-    "answer": "nslookup repo.lab",
-    "options": [
-      "ip route",
-      "ss -ltnp",
-      "nslookup repo.lab"
-    ],
-    "reason": "A name lookup shows whether DNS returns an address. Compare it with the working IP before changing routing."
-  },
-  {
-    "id": "scenario-storage",
-    "guide": "storage",
-    "title": "No space left",
-    "question": "A write fails and you need to compare available disk space across mounted filesystems. What do you run first?",
-    "answer": "df -h",
-    "options": [
-      "free -m",
-      "df -h",
-      "lsblk"
-    ],
-    "reason": "df reports used and available filesystem space. free measures RAM and lsblk maps devices."
-  },
-  {
-    "id": "scenario-shell",
-    "guide": "shell",
-    "title": "Guard a script",
-    "question": "Print present only when /etc/hostname exists as a regular file. Which line works?",
-    "answer": "test -f /etc/hostname && echo present",
-    "options": [
-      "test -f /etc/hostname || echo present",
-      "echo present",
-      "test -f /etc/hostname && echo present"
-    ],
-    "reason": "The file test succeeds for a regular file. The double ampersand runs the next command on success."
-  },
-  {
-    "id": "scenario-logs",
-    "guide": "logs",
-    "title": "Measure failure volume",
-    "question": "An incident report needs the number of lines containing ERROR. Which pipeline gives that count?",
-    "answer": "grep ERROR /var/log/app.log | wc -l",
-    "options": [
-      "grep ERROR /var/log/app.log | wc -l",
-      "wc -l /var/log/app.log",
-      "grep ERROR /var/log/app.log | sort"
-    ],
-    "reason": "Filter first so wc counts only matching lines. A matching line may contain more than one error word."
-  },
-  {
-    "id": "scenario-admin",
-    "guide": "admin",
-    "title": "Unknown server image",
-    "question": "You joined a team and need the installed distribution and release before selecting packages. Where do you look?",
-    "answer": "cat /etc/os-release",
-    "options": [
-      "uname -a",
-      "cat /etc/os-release",
-      "hostname"
-    ],
-    "reason": "The distribution publishes its identity in os-release. Kernel details alone cannot reliably identify the distribution."
-  },
-  {
-    "id": "scenario-debug",
-    "guide": "debug",
-    "title": "Missing config at startup",
-    "question": "An app starts with defaults. Which command isolates the error message from its log before you change files?",
-    "answer": "grep ERROR /var/log/app.log",
-    "options": [
-      "head -n 1 /var/log/app.log",
-      "grep ERROR /var/log/app.log",
-      "grep INFO /var/log/app.log"
-    ],
-    "reason": "The error names the missing configuration. Inspect the expected path and permissions before editing."
-  },
-  {
-    "id": "scenario-ssh",
-    "guide": "ssh",
-    "title": "Private key permissions",
-    "question": "SSH refuses an existing practice key because other users can read it. Which command gives only the owner read access and nobody write access?",
-    "answer": "chmod 400 ~/.ssh/demo.pem",
-    "options": [
-      "chmod 644 ~/.ssh/demo.pem",
-      "chmod 700 ~/.ssh",
-      "chmod 400 ~/.ssh/demo.pem"
-    ],
-    "reason": "Mode 400 protects the file itself. A directory permission change does not change the file mode. Use only a dummy file here."
-  },
-  {
-    "id": "scenario-devops",
-    "guide": "devops",
-    "title": "Release mismatch",
-    "question": "Your staging version file contains release-v2. How do you extract just v2?",
-    "answer": "cut -d - -f 2 ~/projects/staging/version",
-    "options": [
-      "cut -d - -f 2 ~/projects/staging/version",
-      "cat ~/projects/staging/version",
-      "cut -d - -f 1 ~/projects/staging/version"
-    ],
-    "reason": "The hyphen separates two fields. Field one contains release and field two contains v2."
-  },
-  {
-    "id": "scenario-review",
-    "guide": "review",
-    "title": "Newest records",
-    "question": "A command emits records in oldest-first order. Which pipeline shows only the final two?",
-    "answer": "seq 1 5 | tail -n 2",
-    "options": [
-      "seq 1 5 | head -n 2",
-      "seq 1 5 | tail -n 2",
-      "seq 1 5 | wc -l"
-    ],
-    "reason": "tail retains the last records, which are 4 and 5 in this sample. head returns the first two."
-  },
-  {
-    "id": "scenario-verify-the-active-account",
-    "guide": "verify-the-active-account",
-    "title": "Unexpected AWS resources",
-    "question": "The instance list looks unfamiliar. Which command checks the account behind your active credentials before further investigation?",
-    "answer": "aws sts get-caller-identity --query Account --output text",
-    "options": [
-      "aws s3 ls",
-      "aws ecr describe-repositories --query \"repositories[].repositoryName\" --output text",
-      "aws sts get-caller-identity --query Account --output text"
-    ],
-    "reason": "Compare the returned account ID with your intended target. Resource names can be similar across accounts."
-  },
-  {
-    "id": "scenario-investigate-exited-containers",
-    "guide": "investigate-exited-containers",
-    "title": "Vanished worker",
-    "question": "The worker disappeared from docker ps after deployment. How do you check whether it exited?",
-    "answer": "docker ps -a",
-    "options": [
-      "docker ps -a",
-      "docker image ls",
-      "docker network ls"
-    ],
-    "reason": "The all flag includes stopped containers. Find the exit status and then inspect the worker logs."
-  },
-  {
-    "id": "scenario-inspect-previous-pod-logs",
-    "guide": "inspect-previous-pod-logs",
-    "title": "Restarting pod",
-    "question": "The worker keeps restarting in the shop namespace. How do you read the logs from the last failed container?",
-    "answer": "kubectl logs -n shop worker-8c --previous",
-    "options": [
-      "kubectl get pods -n shop",
-      "kubectl get deployments -n shop",
-      "kubectl logs -n shop worker-8c --previous"
-    ],
-    "reason": "The previous flag requests the prior container instance. The status tables tell you about restarts but omit the application error."
-  },
-  {
-    "id": "scenario-review-working-changes",
-    "guide": "review-working-changes",
-    "title": "Pre-commit review",
-    "question": "Before committing, you need to spot modified and untracked files. What shows both?",
-    "answer": "git status --short",
-    "options": [
-      "git log --oneline -3",
-      "git status --short",
+    "brief": "A build cannot locate the project directory. Work out where the shell starts and move to the correct folder.",
+    "inspect": "Print your starting directory.",
+    "goal": "Make ~/projects your current directory.",
+    "commands": [
       "pwd"
     ],
-    "reason": "A question-mark pair identifies untracked files. Review those paths before staging them."
+    "match": "/home/student",
+    "first": "pwd",
+    "last": "cd ~/projects",
+    "file": "",
+    "expected": "",
+    "hint": "Print the working directory before moving.",
+    "tip": "Use the home shortcut ~ and change directories."
   },
   {
-    "id": "scenario-check-the-workspace",
+    "id": "lab-files",
+    "guide": "files",
+    "title": "Missing configuration",
+    "brief": "A service needs a copy of the system hostname for its inventory.",
+    "inspect": "Search /etc for a filename starting with host.",
+    "goal": "Copy the contents of /etc/hostname into ~/host.txt.",
+    "commands": [
+      "find",
+      "ls"
+    ],
+    "match": "hostname",
+    "first": "find /etc -name \"host*\"",
+    "last": "cp /etc/hostname ~/host.txt",
+    "file": "host.txt",
+    "expected": "linuxlab",
+    "hint": "Search by filename with a quoted wildcard.",
+    "tip": "Copy the matching file or redirect its contents."
+  },
+  {
+    "id": "lab-text",
+    "guide": "text",
+    "title": "Duplicate alert labels",
+    "brief": "Repeated log levels are creating duplicate alerts. Prepare a clean list for monitoring.",
+    "inspect": "Inspect the levels in /var/log/app.log.",
+    "goal": "Save distinct severity labels in alphabetical order, one per line, in ~/levels.txt.",
+    "commands": [
+      "cat",
+      "cut",
+      "head",
+      "tail",
+      "grep"
+    ],
+    "match": "INFO",
+    "first": "cat /var/log/app.log",
+    "last": "cut -d \" \" -f 1 /var/log/app.log | sort | uniq > ~/levels.txt",
+    "file": "levels.txt",
+    "expected": "ERROR\nINFO",
+    "hint": "The first space-separated field is the severity.",
+    "tip": "Sort the first fields before removing adjacent duplicates."
+  },
+  {
+    "id": "lab-permissions",
+    "guide": "permissions",
+    "title": "Private deployment notes",
+    "brief": "Deployment notes are readable by other users. Keep their contents intact.",
+    "inspect": "Inspect the permissions on ~/notes.",
+    "goal": "Give only the owner read and write access to ~/notes.",
+    "commands": [
+      "ls",
+      "stat"
+    ],
+    "match": "notes",
+    "first": "ls -l ~/notes",
+    "last": "chmod 600 ~/notes",
+    "file": "",
+    "expected": "",
+    "hint": "Use a long listing to read the permission bits.",
+    "tip": "Read is 4 and write is 2. Group and others each need zero."
+  },
+  {
+    "id": "lab-packages",
+    "guide": "packages",
+    "title": "Stale package index",
+    "brief": "The package index is stale and the web server is missing.",
+    "inspect": "Refresh the package index.",
+    "goal": "Install nginx.",
+    "commands": [
+      "apt"
+    ],
+    "match": "Fetched",
+    "first": "sudo apt update",
+    "last": "sudo apt install nginx",
+    "file": "",
+    "expected": "",
+    "hint": "Refresh package metadata with elevated privileges.",
+    "tip": "Use the install operation for the missing package."
+  },
+  {
+    "id": "lab-services",
+    "guide": "services",
+    "title": "Port already occupied",
+    "brief": "Apache is holding the web port needed by nginx. Both packages must stay installed.",
+    "inspect": "Identify the listener on TCP port 80.",
+    "goal": "Stop Apache and start nginx. Leave both installed.",
+    "commands": [
+      "ss"
+    ],
+    "match": "apache2",
+    "first": "ss -ltnp",
+    "last": "sudo systemctl stop apache2\nsudo systemctl start nginx",
+    "file": "",
+    "expected": "",
+    "hint": "List listening TCP ports with process names.",
+    "tip": "Use the service manager to stop apache2 before starting nginx."
+  },
+  {
+    "id": "lab-network",
+    "guide": "network",
+    "title": "Works by address only",
+    "brief": "A colleague reports that the package mirror is unavailable. Verify DNS and collect the HTTP response.",
+    "inspect": "Resolve repo.lab to its address.",
+    "goal": "Save the HTTP response from http://repo.lab in ~/mirror.txt.",
+    "commands": [
+      "nslookup",
+      "ping"
+    ],
+    "match": "192.0.2.20",
+    "first": "nslookup repo.lab",
+    "last": "curl http://repo.lab > ~/mirror.txt",
+    "file": "mirror.txt",
+    "expected": "LinuxLab package repository",
+    "hint": "Look up the repository hostname first.",
+    "tip": "Redirect the HTTP response body into the requested file."
+  },
+  {
+    "id": "lab-storage",
+    "guide": "storage",
+    "title": "No space left",
+    "brief": "A production write failed. Compare current disk usage with the supplied incident snapshot.",
+    "inspect": "Display filesystem usage for the current host.",
+    "goal": "Save only the full mount line from /lab/capacity in ~/full.txt.",
+    "commands": [
+      "df"
+    ],
+    "match": "vda1",
+    "first": "df -h",
+    "last": "grep 100% /lab/capacity > ~/full.txt",
+    "file": "full.txt",
+    "expected": "/var 100%",
+    "hint": "Check filesystem capacity rather than memory.",
+    "tip": "Filter the supplied snapshot for 100% and redirect that line."
+  },
+  {
+    "id": "lab-shell",
+    "guide": "shell",
+    "title": "Guard a script",
+    "brief": "A startup check must print a success marker only when the hostname file exists.",
+    "inspect": "Test that /etc/hostname is a regular file.",
+    "goal": "Use a conditional file check to write present to ~/check.txt.",
+    "commands": [
+      "test",
+      "["
+    ],
+    "match": "",
+    "first": "test -f /etc/hostname",
+    "last": "test -f /etc/hostname && echo present > ~/check.txt",
+    "file": "check.txt",
+    "expected": "present",
+    "hint": "Use the regular-file predicate -f.",
+    "tip": "Chain the file check and the write with &&."
+  },
+  {
+    "id": "lab-logs",
+    "guide": "logs",
+    "title": "Measure failure volume",
+    "brief": "An incident report needs the number of error lines in the app log.",
+    "inspect": "Inspect the error in /var/log/app.log.",
+    "goal": "Save the number of ERROR lines alone in ~/count.txt.",
+    "commands": [
+      "cat",
+      "grep",
+      "tail"
+    ],
+    "match": "ERROR",
+    "first": "grep ERROR /var/log/app.log",
+    "last": "grep ERROR /var/log/app.log | wc -l > ~/count.txt",
+    "file": "count.txt",
+    "expected": "1",
+    "hint": "Filter records by severity before counting.",
+    "tip": "Pipe the matching lines to a line counter."
+  },
+  {
+    "id": "lab-admin",
+    "guide": "admin",
+    "title": "Unknown server image",
+    "brief": "A new server needs an inventory entry. Identify the installed distribution.",
+    "inspect": "Read the OS identity in /etc/os-release.",
+    "goal": "Save only the ID= line in ~/distro.txt.",
+    "commands": [
+      "cat",
+      "grep",
+      "head",
+      "tail"
+    ],
+    "match": "ID=",
+    "first": "cat /etc/os-release",
+    "last": "grep ID= /etc/os-release | tail -n 1 > ~/distro.txt",
+    "file": "distro.txt",
+    "expected": "@distro",
+    "hint": "Look at the distribution file rather than the kernel version.",
+    "tip": "The simulator uses literal filters. Match ID= and take the final line."
+  },
+  {
+    "id": "lab-debug",
+    "guide": "debug",
+    "title": "Missing config at startup",
+    "brief": "The app started with defaults after a configuration error.",
+    "inspect": "Find the failure in /var/log/app.log.",
+    "goal": "Create ~/app.conf containing port=8080 and set its mode to 640.",
+    "commands": [
+      "cat",
+      "grep",
+      "tail"
+    ],
+    "match": "ERROR Missing config",
+    "first": "grep ERROR /var/log/app.log",
+    "last": "echo port=8080 > ~/app.conf\nchmod 640 ~/app.conf",
+    "file": "app.conf",
+    "expected": "port=8080",
+    "hint": "Look for an ERROR line in the application log.",
+    "tip": "Write the port setting first, then set owner read/write and group read."
+  },
+  {
+    "id": "lab-ssh",
+    "guide": "ssh",
+    "title": "Private key permissions",
+    "brief": "SSH refuses the supplied dummy key because it is too widely accessible. Use only the simulated file.",
+    "inspect": "Inspect ~/.ssh/demo.pem permissions.",
+    "goal": "Make the key owner-readable only, with no write or execute bits.",
+    "commands": [
+      "ls",
+      "stat"
+    ],
+    "match": "demo.pem",
+    "first": "ls -l ~/.ssh/demo.pem",
+    "last": "chmod 400 ~/.ssh/demo.pem",
+    "file": "",
+    "expected": "",
+    "hint": "Inspect the file itself, not just the directory.",
+    "tip": "The read bit is 4. Group and others should have no access."
+  },
+  {
+    "id": "lab-devops",
+    "guide": "devops",
+    "title": "Release mismatch",
+    "brief": "A deployment tool needs a short version identifier rather than the full release label.",
+    "inspect": "Read ~/projects/staging/version.",
+    "goal": "Save only the suffix after the hyphen in ~/tag.txt.",
+    "commands": [
+      "cat",
+      "head",
+      "tail",
+      "grep"
+    ],
+    "match": "release-v2",
+    "first": "cat ~/projects/staging/version",
+    "last": "cut -d - -f 2 ~/projects/staging/version > ~/tag.txt",
+    "file": "tag.txt",
+    "expected": "v2",
+    "hint": "Inspect the delimiter in the version marker.",
+    "tip": "Extract field two with a hyphen delimiter."
+  },
+  {
+    "id": "lab-review",
+    "guide": "review",
+    "title": "Newest records",
+    "brief": "A batch job produced records numbered 1 to 5. Send the two newest records to a report.",
+    "inspect": "Generate the sequence from 1 to 5.",
+    "goal": "Save the last two records, one per line, in ~/latest.txt.",
+    "commands": [
+      "seq"
+    ],
+    "match": "5",
+    "first": "seq 1 5",
+    "last": "seq 1 5 | tail -n 2 > ~/latest.txt",
+    "file": "latest.txt",
+    "expected": "4\n5",
+    "hint": "Generate a numeric sequence with a start and end.",
+    "tip": "Pipe it to a command that selects the last two rows."
+  },
+  {
+    "id": "lab-verify-the-active-account",
+    "guide": "verify-the-active-account",
+    "title": "Unexpected AWS resources",
+    "brief": "The AWS inventory looks unfamiliar. Verify the account before examining its resources.",
+    "inspect": "Display the numeric AWS account ID using STS.",
+    "goal": "Save the account ID alone in ~/account.txt.",
+    "commands": [
+      "aws"
+    ],
+    "match": "123456789012",
+    "first": "aws sts get-caller-identity --query Account --output text",
+    "last": "aws sts get-caller-identity --query Account --output text > ~/account.txt",
+    "file": "account.txt",
+    "expected": "123456789012",
+    "hint": "STS reports the current caller identity.",
+    "tip": "Select the Account field and request plain text."
+  },
+  {
+    "id": "lab-investigate-exited-containers",
+    "guide": "investigate-exited-containers",
+    "title": "Vanished worker",
+    "brief": "A worker vanished from the running container list. Find it and capture its startup error.",
+    "inspect": "Show the exited worker, including its exit status.",
+    "goal": "Save only the ERROR line from the last 20 worker log entries in ~/worker.txt.",
+    "commands": [
+      "docker"
+    ],
+    "match": "Exited",
+    "first": "docker ps -a",
+    "last": "docker logs --tail 20 worker | grep ERROR > ~/worker.txt",
+    "file": "worker.txt",
+    "expected": "ERROR missing configuration",
+    "hint": "Include stopped containers in the list.",
+    "tip": "Filter the last 20 worker log lines by severity."
+  },
+  {
+    "id": "lab-inspect-previous-pod-logs",
+    "guide": "inspect-previous-pod-logs",
+    "title": "Restarting pod",
+    "brief": "The shop worker keeps restarting. Collect the failure from its previous container.",
+    "inspect": "List pods in shop and locate the crash loop.",
+    "goal": "Save only the ERROR line from the previous worker-8c container in ~/crash.txt.",
+    "commands": [
+      "kubectl"
+    ],
+    "match": "CrashLoopBackOff",
+    "first": "kubectl get pods -n shop",
+    "last": "kubectl logs -n shop worker-8c --previous | grep ERROR > ~/crash.txt",
+    "file": "crash.txt",
+    "expected": "ERROR invalid settings",
+    "hint": "List pods in the correct namespace.",
+    "tip": "Request the previous logs, then filter for ERROR."
+  },
+  {
+    "id": "lab-review-working-changes",
+    "guide": "review-working-changes",
+    "title": "Pre-commit review",
+    "brief": "An unexpected file appeared before a release. Prepare a report without staging anything.",
+    "inspect": "Inspect the short Git status.",
+    "goal": "Save only the untracked status line, including its marker, in ~/untracked.txt.",
+    "commands": [
+      "git"
+    ],
+    "match": "?? notes.txt",
+    "first": "git status --short",
+    "last": "git status --short | grep \"??\" > ~/untracked.txt",
+    "file": "untracked.txt",
+    "expected": "?? notes.txt",
+    "hint": "Short status distinguishes tracked edits from new files.",
+    "tip": "Filter the short status for two literal question marks."
+  },
+  {
+    "id": "lab-check-the-workspace",
     "guide": "check-the-workspace",
     "title": "Wrong infrastructure target",
-    "question": "Your team uses separate Terraform workspaces. What confirms the currently selected workspace?",
-    "answer": "terraform workspace show",
-    "options": [
-      "terraform workspace show",
-      "terraform state list",
-      "git status --short"
+    "brief": "You are reviewing infrastructure before a deployment. Identify the environment and the managed VM.",
+    "inspect": "Display the active Terraform workspace.",
+    "goal": "Save only the managed EC2 resource address from state in ~/vm.txt.",
+    "commands": [
+      "terraform"
     ],
-    "reason": "Read the workspace name and compare it with the intended environment. A resource address may exist in multiple workspaces."
+    "match": "staging",
+    "first": "terraform workspace show",
+    "last": "terraform state list | grep aws_instance > ~/vm.txt",
+    "file": "vm.txt",
+    "expected": "aws_instance.web",
+    "hint": "Show the selected workspace before reading resources.",
+    "tip": "Filter the state listing for the AWS instance resource type."
   }
 ]

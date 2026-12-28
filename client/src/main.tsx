@@ -1,3 +1,4 @@
+import { attemptFor, observeLab, startLab } from "./learning/labs";
 import { Scenarios } from "./learning/Scenarios";
 import { ClipboardPaste } from "lucide-react";
 import { capturePaste, commandText, pasteClipboard } from "./paste";
@@ -45,7 +46,10 @@ import { TutorReply } from "./TutorReply";
 import { Live } from "./live/Live";
 import { prepare, incidentFor } from "./learning/incidents";
 
-const make = (id: number, shell = new Shell()): Session => ({ id, shell });
+const make = (id: number, shell = new Shell()): Session => {
+  observeLab(shell);
+  return { id, shell };
+};
 import { useLearning, Study, Interview, Dashboard } from "./learning/Learning";
 import type { Mode } from "./learning/engine";
 import { GraduationCap, MessagesSquare } from "lucide-react";
@@ -137,7 +141,9 @@ function App() {
   } = useTutor(
     id,
     profiles[tab.shell.disk.profile].label,
-    tutorTask?.goal ?? incidentFor(tab.shell.disk)?.symptom,
+    tutorTask?.goal ??
+      attemptFor(tab.shell.disk)?.lab.goal ??
+      incidentFor(tab.shell.disk)?.symptom,
   );
   const end = useRef<HTMLDivElement>(null),
     workspace = useRef<HTMLElement>(null);
@@ -309,9 +315,11 @@ function App() {
                 >
                   <button onClick={() => select(t.id)}>
                     <Terminal />
-                    {t.shell.disk.machine.scenario
-                      ? "Debug"
-                      : t.shell.disk.profile}{" "}
+                    {attemptFor(t.shell.disk)
+                      ? "Scenario"
+                      : t.shell.disk.machine.scenario
+                        ? "Debug"
+                        : t.shell.disk.profile}{" "}
                     {t.id}
                   </button>
                   {tabs.length > 1 && (
@@ -469,9 +477,17 @@ function App() {
           </div>
           {mode === "Scenarios" ? (
             <Scenarios
-              key={learning.account.user?.id ?? "guest"}
+              key={id + (learning.account.user?.id ?? "guest")}
               completed={stats.completed}
-              solve={learning.solve}
+              shell={tab.shell}
+              focus={focusTerminal}
+              start={(lab) => {
+                addTab(
+                  tab.shell.disk.profile,
+                  startLab(lab, tab.shell.disk.profile),
+                );
+                show("both");
+              }}
               openLesson={learning.openLesson}
             />
           ) : mode === "Debug" ? (

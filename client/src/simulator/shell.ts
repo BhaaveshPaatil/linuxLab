@@ -115,6 +115,7 @@ export class Shell {
   cwd = home;
   history: string[] = [];
   successful: string[] = [];
+  onCommand?: (name: string, args: string[], output: string) => void;
   disk: Disk;
   status = 0;
   env: Record<string, string> = {
@@ -195,6 +196,7 @@ export class Shell {
         {
           command = args.shift()!;
           this.status = 0;
+          const original = this.onCommand ? [...args] : args;
           const data = this.execute(
             command,
             args,
@@ -205,6 +207,7 @@ export class Shell {
             output = "";
           }
           if (dest) this.disk.write(dest, data, append);
+          if (!this.status) this.onCommand?.(command, original, data);
           if (!this.status && Object.hasOwn(guide, command))
             this.successful.push(command);
           input = dest ? "" : data;

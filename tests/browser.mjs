@@ -277,13 +277,15 @@ try {
   const scenarios = page.getByRole("radio", { name: "Scenarios" });
   await scenarios.click();
   await page.getByText("Wrong deployment user").click();
-  await page
-    .locator(".scenario-option")
-    .filter({ hasText: "hostname" })
-    .click();
-  await page.getByText(/Try another option/).waitFor();
-  await page.locator(".scenario-option").filter({ hasText: "whoami" }).click();
-  await page.getByText("Correct", { exact: true }).waitFor();
+  await page.getByText("Terminal checklist").waitFor();
+  await page.getByText("Focus terminal").click();
+  await type("hostname");
+  await page.getByText("Show hint").click();
+  await page.getByText(/Check the effective account/).waitFor();
+  await page.getByText("Focus terminal").click();
+  await type("whoami");
+  await type("whoami > ~/owner.txt");
+  await page.getByText("Scenario solved").waitFor();
   await page.reload();
   await scenarios.click();
   await page

@@ -135,7 +135,9 @@ export function restore(raw: string | null, legacy: string | null): Stats {
       (id) =>
         [...lessons, ...challenges, ...incidents, ...scenarios].some(
           (t) => t.id === id,
-        ) || /^bonus-[a-z]{3,16}-(log|disk|service)-(600|640)$/.test(id),
+        ) ||
+        scenarios.some((q) => id === "scenario-" + q.guide) ||
+        /^bonus-[a-z]{3,16}-(log|disk|service)-(600|640)$/.test(id),
     );
     if (Number.isSafeInteger(data.seconds) && data.seconds > 0)
       stats.seconds = data.seconds;

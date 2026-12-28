@@ -1,3 +1,4 @@
+import { gradeLab } from "./labs";
 import { useState, useEffect, useRef } from "react";
 import { Example } from "../TutorReply";
 import { interview, tracks } from "./engine";
@@ -90,6 +91,8 @@ export function useLearning() {
     );
   }
   function validate(shell: Shell, manual = false) {
+    const solved = manual ? undefined : gradeLab(shell);
+    if (solved) save((s) => update(s, { completed: solved }));
     const incident = incidentFor(shell.disk);
     if (incident && incident.checks(shell.disk).every(([, met]) => met))
       save((s) => update(s, { completed: incident.id }));
@@ -117,7 +120,6 @@ export function useLearning() {
     task,
     tutorTask: task ?? context,
     validate,
-    solve: (id: string) => save((s) => update(s, { completed: id })),
     openLesson: (i: number) => {
       setLesson(i);
       choose("Lessons");
@@ -624,6 +626,14 @@ export function Dashboard({ learning: l }: { learning: Learning }) {
             <div className="criterion done" key={t.id}>
               <Check />
               {t.title}
+            </div>
+          ))}
+        {scenarios
+          .filter((q) => s.completed.includes("scenario-" + q.guide))
+          .map((q) => (
+            <div key={q.id} className="criterion done">
+              <Check />
+              {q.title} (previous quiz)
             </div>
           ))}
         {!s.completed.length && <p>Try your first lesson.</p>}

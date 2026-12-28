@@ -25,7 +25,7 @@ The last command prints `student`. The lesson checks the contents of the virtual
 | Lessons | Search 56 lessons across 21 topics by command or subject. Follow 297 explained command steps across the library, complete a task and answer a review question. |
 | Practice | Solve eight scored challenges in any order. Each checklist item checks the active terminal and carries equal weight. |
 | Debug | Investigate seven incidents in fresh tabs. Inspect the symptoms, make repairs and retry from the original fault. |
-| Scenarios | Choose a command for 21 realistic situations. Retry with feedback or open the related lesson. Green checks show saved completions. |
+| Scenarios | Solve 21 incidents in fresh simulated terminals. Commands and results are checked automatically. Ask for a hint or reveal a worked example for the current step. |
 | Interview | Answer Linux questions, get immediate feedback and revisit weaker topics on the progress dashboard. |
 | Explain | Read built-in command help or ask the optional Gemini tutor about a task or error. Copy examples and review them before running. |
 

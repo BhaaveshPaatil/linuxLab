@@ -351,13 +351,7 @@ summary::marker {
 .walkthrough summary {
   color: var(--accent);
 }
-.study .scenario-option {
-  font:
-    12px/1.6 "JetBrains Mono Variable",
-    monospace;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
+
 .selectors .segments:last-child label {
   padding-inline: 2px;
   gap: 4px;
