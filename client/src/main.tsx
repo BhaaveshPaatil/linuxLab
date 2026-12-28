@@ -1,3 +1,4 @@
+import { Scenarios } from "./learning/Scenarios";
 import { ClipboardPaste } from "lucide-react";
 import { capturePaste, commandText, pasteClipboard } from "./paste";
 import { useState, useRef, useEffect } from "react";
@@ -5,6 +6,7 @@ import { createRoot } from "react-dom/client";
 import {
   Terminal,
   Bug,
+  ListChecks,
   Server,
   FileCode2,
   Settings2,
@@ -241,6 +243,7 @@ function App() {
               ["Lessons", GraduationCap],
               ["Interview", MessagesSquare],
               ["Debug", Bug],
+              ["Scenarios", ListChecks],
             ]}
             value={mode}
             onChange={(value) => {
@@ -423,7 +426,9 @@ function App() {
                       ? "Practical challenges"
                       : mode === "Debug"
                         ? "Debugging lab"
-                        : "Interview"}
+                        : mode === "Scenarios"
+                          ? "Scenarios"
+                          : "Interview"}
                 </strong>
                 <div className="grow" />
                 <button
@@ -462,7 +467,14 @@ function App() {
               <PanelLeft />
             </button>
           </div>
-          {mode === "Debug" ? (
+          {mode === "Scenarios" ? (
+            <Scenarios
+              key={learning.account.user?.id ?? "guest"}
+              completed={stats.completed}
+              solve={learning.solve}
+              openLesson={learning.openLesson}
+            />
+          ) : mode === "Debug" ? (
             <Debug
               key={id}
               completed={stats.completed}

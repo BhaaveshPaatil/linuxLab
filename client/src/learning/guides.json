@@ -1,0 +1,1302 @@
+{
+  "identity": [
+    [
+      "whoami",
+      "Check which account will own a new file. Expect student in this terminal."
+    ],
+    [
+      "id",
+      "Match the numeric UID and primary GID with ownership in a permissions report."
+    ],
+    [
+      "groups",
+      "Look for supplementary groups when two users have different access."
+    ],
+    [
+      "hostname",
+      "Verify the machine name before changing a server."
+    ],
+    [
+      "uname -a",
+      "Read the kernel release and architecture together when checking a build."
+    ],
+    [
+      "arch",
+      "Choose a binary for the reported CPU architecture."
+    ]
+  ],
+  "paths": [
+    [
+      "pwd",
+      "Start by finding the absolute path of your working directory."
+    ],
+    [
+      "ls -la ~",
+      "Inspect your home directory, including hidden files, without moving."
+    ],
+    [
+      "cd ~/Documents",
+      "Jump to Documents from any location. A successful cd usually prints nothing."
+    ],
+    [
+      "realpath ~/Documents/../projects",
+      "Resolve the parent segment to see where a relative reference leads."
+    ],
+    [
+      "cd .. && pwd",
+      "Move up one level and print the new location only if the move worked."
+    ],
+    [
+      "cd ~ && pwd",
+      "Return home before starting the next task."
+    ]
+  ],
+  "files": [
+    [
+      "ls -l ~/welcome.txt",
+      "Check the source size and owner before copying."
+    ],
+    [
+      "mkdir -p ~/file-lab",
+      "Prepare a practice directory. The -p flag tolerates an existing directory."
+    ],
+    [
+      "cp ~/welcome.txt ~/file-lab/draft.txt",
+      "Make a working copy. Repeating this replaces the practice draft."
+    ],
+    [
+      "cat ~/file-lab/draft.txt",
+      "Verify the copied text before renaming it."
+    ],
+    [
+      "mv ~/file-lab/draft.txt ~/file-lab/final.txt",
+      "Rename the copy. An existing final.txt can be replaced."
+    ],
+    [
+      "find ~/file-lab -name \"*.txt\"",
+      "Quote the wildcard so find evaluates the pattern."
+    ]
+  ],
+  "text": [
+    [
+      "cat /var/log/app.log",
+      "Check how fields are separated before choosing a delimiter."
+    ],
+    [
+      "cut -d \" \" -f 1 /var/log/app.log",
+      "Extract the severity from each line using a space delimiter."
+    ],
+    [
+      "cut -d \" \" -f 1 /var/log/app.log | sort",
+      "Bring matching levels together so adjacent duplicates can be removed."
+    ],
+    [
+      "cut -d \" \" -f 1 /var/log/app.log | sort | uniq",
+      "Produce a list of distinct severity labels."
+    ],
+    [
+      "grep ERROR /var/log/app.log | wc -l",
+      "Count matching lines to estimate the size of an incident."
+    ],
+    [
+      "echo api:ready | cut -d : -f 2 | tr ready READY",
+      "Extract a status field and normalize the letters for a report."
+    ]
+  ],
+  "permissions": [
+    [
+      "id",
+      "Identify the user and groups whose access you are testing."
+    ],
+    [
+      "groups",
+      "Check whether a shared group could explain access."
+    ],
+    [
+      "touch ~/access-demo",
+      "Create a practice file or update its timestamp."
+    ],
+    [
+      "chmod 640 ~/access-demo",
+      "Set owner read and write, group read, and no access for others."
+    ],
+    [
+      "ls -l ~/access-demo",
+      "Read the three permission groups. Expect rw-, r-- and ---."
+    ],
+    [
+      "chmod 600 ~/access-demo && ls -l ~/access-demo",
+      "Remove group access and confirm only the owner can read and write."
+    ]
+  ],
+  "packages": [
+    [
+      "apt list --installed",
+      "Inventory installed packages before making changes."
+    ],
+    [
+      "apt list --installed | grep curl",
+      "Identify the installed curl version. A match does not prove a web service is running."
+    ],
+    [
+      "sudo apt update",
+      "Refresh package metadata before an install. This does not upgrade installed software."
+    ],
+    [
+      "sudo apt install nginx",
+      "Install the simulated web server and its service definition."
+    ],
+    [
+      "apt list --installed | grep nginx",
+      "Confirm nginx appears in the installed inventory."
+    ],
+    [
+      "systemctl list-units",
+      "Check runtime state separately from package installation."
+    ]
+  ],
+  "services": [
+    [
+      "systemctl list-units",
+      "Identify which services are already running."
+    ],
+    [
+      "sudo apt install nginx",
+      "Prepare the simulated web service if absent."
+    ],
+    [
+      "sudo systemctl start nginx",
+      "Start nginx for this session. Starting and enabling at boot are separate actions."
+    ],
+    [
+      "systemctl is-active nginx",
+      "Look for active before testing the network."
+    ],
+    [
+      "ss -ltnp",
+      "Find a listening TCP socket and its owning process."
+    ],
+    [
+      "curl http://localhost",
+      "Request the local page to check actual HTTP behavior."
+    ],
+    [
+      "journalctl -u nginx -n 3",
+      "Check the last three service events for startup clues."
+    ]
+  ],
+  "network": [
+    [
+      "ip addr",
+      "Look for an address on eth0 and verify its state."
+    ],
+    [
+      "ip route",
+      "Find the default gateway used to reach other networks."
+    ],
+    [
+      "nslookup repo.lab",
+      "Verify that the repository name resolves to an address."
+    ],
+    [
+      "ping -c 2 repo.lab",
+      "Limit the connectivity probe to two packets. A reply alone cannot prove HTTP works."
+    ],
+    [
+      "curl http://repo.lab",
+      "Test the application layer by reading the response."
+    ],
+    [
+      "ss -ltnp",
+      "Inspect local listening ports when the machine itself should serve traffic."
+    ]
+  ],
+  "storage": [
+    [
+      "df -h",
+      "Check filesystem usage by mount point. Focus on available space."
+    ],
+    [
+      "lsblk",
+      "Map partitions to disks and identify the device mounted at root."
+    ],
+    [
+      "du ~",
+      "Estimate the size of your home directory before deciding where to investigate."
+    ],
+    [
+      "free -m",
+      "Compare available RAM with disk capacity. A full filesystem needs a different fix."
+    ],
+    [
+      "cat /lab/capacity",
+      "Read the supplied incident snapshot separately from current disk usage."
+    ],
+    [
+      "grep 100% /lab/capacity",
+      "Isolate the full mount from the incident report."
+    ]
+  ],
+  "shell": [
+    [
+      "cat /lab/check.sh",
+      "Read the condition and its two branches before running anything."
+    ],
+    [
+      "test -f /etc/hostname && echo present",
+      "Print a message only if the path is a regular file."
+    ],
+    [
+      "test -f /tmp/not-here || echo missing",
+      "Use the fallback when the file check fails."
+    ],
+    [
+      "echo \"$USER\"",
+      "Expand the current account inside double quotes."
+    ],
+    [
+      "echo '$USER'",
+      "Preserve the literal dollar sign when writing script text."
+    ],
+    [
+      "seq 1 3",
+      "Generate three input values to rehearse a repeated task."
+    ]
+  ],
+  "logs": [
+    [
+      "head -n 1 /var/log/app.log",
+      "Find the first event to establish the initial state."
+    ],
+    [
+      "tail -n 3 /var/log/app.log",
+      "Read the latest events for context around the failure."
+    ],
+    [
+      "grep ERROR /var/log/app.log",
+      "Narrow the incident to error lines."
+    ],
+    [
+      "grep INFO /var/log/app.log",
+      "Check whether the app continued using defaults."
+    ],
+    [
+      "grep ERROR /var/log/app.log | wc -l",
+      "Count errors without printing the entire file."
+    ],
+    [
+      "journalctl -n 3",
+      "Compare application messages with recent service events."
+    ]
+  ],
+  "admin": [
+    [
+      "hostname",
+      "Identify the host for your inventory entry."
+    ],
+    [
+      "cat /etc/os-release",
+      "Read distribution details before choosing package instructions."
+    ],
+    [
+      "uname -a",
+      "Record kernel and architecture separately from the distribution release."
+    ],
+    [
+      "printenv USER",
+      "Inspect the account name passed through the environment."
+    ],
+    [
+      "printenv SHELL",
+      "Identify the configured shell before sharing scripts."
+    ],
+    [
+      "uptime",
+      "Check how long the system has been running."
+    ]
+  ],
+  "debug": [
+    [
+      "tail -n 3 /var/log/app.log",
+      "Read the failure and the messages immediately around it."
+    ],
+    [
+      "grep ERROR /var/log/app.log",
+      "Locate the missing configuration message."
+    ],
+    [
+      "test -f ~/app.conf || echo missing",
+      "Check for the expected file before attempting a repair."
+    ],
+    [
+      "ls -la ~",
+      "Look for misspelled or hidden configuration files."
+    ],
+    [
+      "false || echo fallback",
+      "Rehearse how a failing exit status triggers recovery."
+    ],
+    [
+      "test -f /etc/hostname && echo healthy",
+      "Use a known file as a positive control for the test."
+    ]
+  ],
+  "ssh": [
+    [
+      "whoami",
+      "Identify the local user. Your remote EC2 username can differ."
+    ],
+    [
+      "echo ubuntu@web.example | cut -d @ -f 1",
+      "Extract the remote username from a sample destination."
+    ],
+    [
+      "echo ubuntu@web.example | cut -d @ -f 2",
+      "Extract the hostname separately for review."
+    ],
+    [
+      "mkdir -p ~/.ssh",
+      "Prepare a private directory in the virtual home folder."
+    ],
+    [
+      "chmod 700 ~/.ssh",
+      "Restrict directory access to the owner."
+    ],
+    [
+      "ls -la ~",
+      "Check the .ssh permission bits. Use only empty practice files in the simulator."
+    ]
+  ],
+  "devops": [
+    [
+      "ls -la ~/projects",
+      "Inspect the existing release directories before staging a build."
+    ],
+    [
+      "mkdir -p ~/projects/staging",
+      "Keep the candidate build in a separate folder."
+    ],
+    [
+      "echo release-v2 > ~/projects/staging/version",
+      "Write a version marker. This replaces the staging marker on repeat runs."
+    ],
+    [
+      "cat ~/projects/staging/version",
+      "Confirm the version before promoting anything."
+    ],
+    [
+      "cut -d - -f 2 ~/projects/staging/version",
+      "Extract the version suffix for a release report."
+    ],
+    [
+      "find ~/projects -name version",
+      "Check where version markers exist."
+    ]
+  ],
+  "review": [
+    [
+      "seq 1 5",
+      "Generate predictable input and predict each pipeline result."
+    ],
+    [
+      "seq 1 5 | head -n 2",
+      "Select the first two records."
+    ],
+    [
+      "seq 1 5 | tail -n 2",
+      "Select the last two records and compare with head."
+    ],
+    [
+      "grep INFO /var/log/app.log",
+      "Inspect the matching text before counting."
+    ],
+    [
+      "grep INFO /var/log/app.log | wc -l",
+      "Count records containing INFO."
+    ],
+    [
+      "grep ERROR /var/log/app.log | wc -l",
+      "Repeat with another severity to verify the filter."
+    ]
+  ],
+  "verify-the-active-account": [
+    [
+      "aws sts get-caller-identity --query Account --output text",
+      "Compare the numeric account ID with your deployment target before inspecting resources."
+    ],
+    [
+      "aws sts get-caller-identity --query Account --output text | grep 123456",
+      "Narrow the sample to lines containing “123456”. Check the full matching line for context."
+    ],
+    [
+      "aws sts get-caller-identity --query Account --output text | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "aws ec2 describe-instances --query \"Reservations[].Instances[].[InstanceId,State.Name]\" --output text",
+      "Check whether the intended instance is running before investigating SSH."
+    ],
+    [
+      "aws ec2 describe-instances --query \"Reservations[].Instances[].[InstanceId,State.Name]\" --output text | grep running",
+      "Look for “running” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "list-ec2-instance-states": [
+    [
+      "aws ec2 describe-instances --query \"Reservations[].Instances[].[InstanceId,State.Name]\" --output text",
+      "Check whether the intended instance is running before investigating SSH."
+    ],
+    [
+      "aws ec2 describe-instances --query \"Reservations[].Instances[].[InstanceId,State.Name]\" --output text | grep running",
+      "Narrow the sample to lines containing “running”. Check the full matching line for context."
+    ],
+    [
+      "aws ec2 describe-instances --query \"Reservations[].Instances[].[InstanceId,State.Name]\" --output text | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "aws s3 ls",
+      "Distinguish the backup bucket from the assets bucket."
+    ],
+    [
+      "aws s3 ls | grep backups",
+      "Look for “backups” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "find-s3-buckets": [
+    [
+      "aws s3 ls",
+      "Distinguish the backup bucket from the assets bucket."
+    ],
+    [
+      "aws s3 ls | grep backups",
+      "Narrow the sample to lines containing “backups”. Check the full matching line for context."
+    ],
+    [
+      "aws s3 ls | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "aws s3 ls s3://lab-assets/ --recursive",
+      "Inspect object names and byte sizes before investigating a broken page."
+    ],
+    [
+      "aws s3 ls s3://lab-assets/ --recursive | grep index.html",
+      "Look for “index.html” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "inspect-s3-objects": [
+    [
+      "aws s3 ls s3://lab-assets/ --recursive",
+      "Inspect object names and byte sizes before investigating a broken page."
+    ],
+    [
+      "aws s3 ls s3://lab-assets/ --recursive | grep index.html",
+      "Narrow the sample to lines containing “index.html”. Check the full matching line for context."
+    ],
+    [
+      "aws s3 ls s3://lab-assets/ --recursive | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "aws lambda list-functions --query \"Functions[].[FunctionName,Runtime]\" --output text",
+      "Match each function with its runtime before choosing a dependency build."
+    ],
+    [
+      "aws lambda list-functions --query \"Functions[].[FunctionName,Runtime]\" --output text | grep python",
+      "Look for “python” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "check-lambda-runtimes": [
+    [
+      "aws lambda list-functions --query \"Functions[].[FunctionName,Runtime]\" --output text",
+      "Match each function with its runtime before choosing a dependency build."
+    ],
+    [
+      "aws lambda list-functions --query \"Functions[].[FunctionName,Runtime]\" --output text | grep python",
+      "Narrow the sample to lines containing “python”. Check the full matching line for context."
+    ],
+    [
+      "aws lambda list-functions --query \"Functions[].[FunctionName,Runtime]\" --output text | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "aws logs tail /aws/lambda/worker --since 1h --format short",
+      "Read the worker timeline and locate timeouts in the last hour."
+    ],
+    [
+      "aws logs tail /aws/lambda/worker --since 1h --format short | grep ERROR",
+      "Look for “ERROR” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "read-cloudwatch-logs": [
+    [
+      "aws logs tail /aws/lambda/worker --since 1h --format short",
+      "Read the worker timeline and locate timeouts in the last hour."
+    ],
+    [
+      "aws logs tail /aws/lambda/worker --since 1h --format short | grep ERROR",
+      "Narrow the sample to lines containing “ERROR”. Check the full matching line for context."
+    ],
+    [
+      "aws logs tail /aws/lambda/worker --since 1h --format short | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "aws iam list-roles --query \"Roles[].RoleName\" --output text",
+      "Look for the runtime role. Its name alone does not prove permissions."
+    ],
+    [
+      "aws iam list-roles --query \"Roles[].RoleName\" --output text | grep RuntimeRole",
+      "Look for “RuntimeRole” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "inventory-iam-roles": [
+    [
+      "aws iam list-roles --query \"Roles[].RoleName\" --output text",
+      "Look for the runtime role. Its name alone does not prove permissions."
+    ],
+    [
+      "aws iam list-roles --query \"Roles[].RoleName\" --output text | grep RuntimeRole",
+      "Narrow the sample to lines containing “RuntimeRole”. Check the full matching line for context."
+    ],
+    [
+      "aws iam list-roles --query \"Roles[].RoleName\" --output text | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "aws ecr describe-repositories --query \"repositories[].repositoryName\" --output text",
+      "Verify the target repository exists before investigating image tags."
+    ],
+    [
+      "aws ecr describe-repositories --query \"repositories[].repositoryName\" --output text | grep worker",
+      "Look for “worker” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "inspect-ecr-repositories": [
+    [
+      "aws ecr describe-repositories --query \"repositories[].repositoryName\" --output text",
+      "Verify the target repository exists before investigating image tags."
+    ],
+    [
+      "aws ecr describe-repositories --query \"repositories[].repositoryName\" --output text | grep worker",
+      "Narrow the sample to lines containing “worker”. Check the full matching line for context."
+    ],
+    [
+      "aws ecr describe-repositories --query \"repositories[].repositoryName\" --output text | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "aws sts get-caller-identity --query Account --output text",
+      "Compare the numeric account ID with your deployment target before inspecting resources."
+    ],
+    [
+      "aws sts get-caller-identity --query Account --output text | grep 123456",
+      "Look for “123456” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "running-containers": [
+    [
+      "docker ps",
+      "Identify running container names and image versions."
+    ],
+    [
+      "docker ps | grep nginx",
+      "Narrow the sample to lines containing “nginx”. Check the full matching line for context."
+    ],
+    [
+      "docker ps | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "docker ps -a",
+      "Include stopped containers to find workers missing from the running list."
+    ],
+    [
+      "docker ps -a | grep Exited",
+      "Look for “Exited” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "investigate-exited-containers": [
+    [
+      "docker ps -a",
+      "Include stopped containers to find workers missing from the running list."
+    ],
+    [
+      "docker ps -a | grep Exited",
+      "Narrow the sample to lines containing “Exited”. Check the full matching line for context."
+    ],
+    [
+      "docker ps -a | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "docker logs --tail 20 worker",
+      "Check recent startup messages for a missing configuration."
+    ],
+    [
+      "docker logs --tail 20 worker | grep ERROR",
+      "Look for “ERROR” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "read-container-logs": [
+    [
+      "docker logs --tail 20 worker",
+      "Check recent startup messages for a missing configuration."
+    ],
+    [
+      "docker logs --tail 20 worker | grep ERROR",
+      "Narrow the sample to lines containing “ERROR”. Check the full matching line for context."
+    ],
+    [
+      "docker logs --tail 20 worker | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "docker port web",
+      "Compare the container port with the host address and published port."
+    ],
+    [
+      "docker port web | grep 8080",
+      "Look for “8080” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "inspect-published-ports": [
+    [
+      "docker port web",
+      "Compare the container port with the host address and published port."
+    ],
+    [
+      "docker port web | grep 8080",
+      "Narrow the sample to lines containing “8080”. Check the full matching line for context."
+    ],
+    [
+      "docker port web | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "docker image ls",
+      "Compare local tags before diagnosing an unexpected image version."
+    ],
+    [
+      "docker image ls | grep redis",
+      "Look for “redis” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "review-image-tags": [
+    [
+      "docker image ls",
+      "Compare local tags before diagnosing an unexpected image version."
+    ],
+    [
+      "docker image ls | grep redis",
+      "Narrow the sample to lines containing “redis”. Check the full matching line for context."
+    ],
+    [
+      "docker image ls | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "docker volume ls",
+      "Identify named volumes that may hold persistent data."
+    ],
+    [
+      "docker volume ls | grep uploads",
+      "Look for “uploads” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "persistent-volumes": [
+    [
+      "docker volume ls",
+      "Identify named volumes that may hold persistent data."
+    ],
+    [
+      "docker volume ls | grep uploads",
+      "Narrow the sample to lines containing “uploads”. Check the full matching line for context."
+    ],
+    [
+      "docker volume ls | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "docker network ls",
+      "Check which named networks use the bridge driver."
+    ],
+    [
+      "docker network ls | grep bridge",
+      "Look for “bridge” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "container-networks": [
+    [
+      "docker network ls",
+      "Check which named networks use the bridge driver."
+    ],
+    [
+      "docker network ls | grep bridge",
+      "Narrow the sample to lines containing “bridge”. Check the full matching line for context."
+    ],
+    [
+      "docker network ls | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "docker compose ps --services",
+      "List Compose services before targeting a particular component."
+    ],
+    [
+      "docker compose ps --services | grep cache",
+      "Look for “cache” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "compose-services": [
+    [
+      "docker compose ps --services",
+      "List Compose services before targeting a particular component."
+    ],
+    [
+      "docker compose ps --services | grep cache",
+      "Narrow the sample to lines containing “cache”. Check the full matching line for context."
+    ],
+    [
+      "docker compose ps --services | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "docker ps",
+      "Identify running container names and image versions."
+    ],
+    [
+      "docker ps | grep nginx",
+      "Look for “nginx” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "confirm-cluster-context": [
+    [
+      "kubectl config current-context",
+      "Confirm the active cluster context before inspecting a namespace."
+    ],
+    [
+      "kubectl config current-context | grep east",
+      "Narrow the sample to lines containing “east”. Check the full matching line for context."
+    ],
+    [
+      "kubectl config current-context | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "kubectl get pods -n shop",
+      "Compare ready counts with restart counts to identify an unstable pod."
+    ],
+    [
+      "kubectl get pods -n shop | grep CrashLoopBackOff",
+      "Look for “CrashLoopBackOff” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "inspect-pod-readiness": [
+    [
+      "kubectl get pods -n shop",
+      "Compare ready counts with restart counts to identify an unstable pod."
+    ],
+    [
+      "kubectl get pods -n shop | grep CrashLoopBackOff",
+      "Narrow the sample to lines containing “CrashLoopBackOff”. Check the full matching line for context."
+    ],
+    [
+      "kubectl get pods -n shop | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "kubectl logs -n shop worker-8c --previous",
+      "Inspect the previous container instance after a restart."
+    ],
+    [
+      "kubectl logs -n shop worker-8c --previous | grep ERROR",
+      "Look for “ERROR” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "inspect-previous-pod-logs": [
+    [
+      "kubectl logs -n shop worker-8c --previous",
+      "Inspect the previous container instance after a restart."
+    ],
+    [
+      "kubectl logs -n shop worker-8c --previous | grep ERROR",
+      "Narrow the sample to lines containing “ERROR”. Check the full matching line for context."
+    ],
+    [
+      "kubectl logs -n shop worker-8c --previous | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "kubectl get deployments -n shop",
+      "Compare desired replicas with available replicas to assess impact."
+    ],
+    [
+      "kubectl get deployments -n shop | grep worker",
+      "Look for “worker” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "check-deployment-replicas": [
+    [
+      "kubectl get deployments -n shop",
+      "Compare desired replicas with available replicas to assess impact."
+    ],
+    [
+      "kubectl get deployments -n shop | grep worker",
+      "Narrow the sample to lines containing “worker”. Check the full matching line for context."
+    ],
+    [
+      "kubectl get deployments -n shop | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "kubectl config current-context",
+      "Confirm the active cluster context before inspecting a namespace."
+    ],
+    [
+      "kubectl config current-context | grep east",
+      "Look for “east” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "review-working-changes": [
+    [
+      "git status --short",
+      "Distinguish a tracked modification from an untracked file."
+    ],
+    [
+      "git status --short | grep app.ts",
+      "Narrow the sample to lines containing “app.ts”. Check the full matching line for context."
+    ],
+    [
+      "git status --short | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "git log --oneline -3",
+      "Find the commit that mentions the timeout before inspecting changes."
+    ],
+    [
+      "git log --oneline -3 | grep timeout",
+      "Look for “timeout” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "read-recent-history": [
+    [
+      "git log --oneline -3",
+      "Find the commit that mentions the timeout before inspecting changes."
+    ],
+    [
+      "git log --oneline -3 | grep timeout",
+      "Narrow the sample to lines containing “timeout”. Check the full matching line for context."
+    ],
+    [
+      "git log --oneline -3 | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "git status --short",
+      "Distinguish a tracked modification from an untracked file."
+    ],
+    [
+      "git status --short | grep app.ts",
+      "Look for “app.ts” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "inspect-managed-resources": [
+    [
+      "terraform state list",
+      "Look for a managed resource address. State alone cannot confirm live health."
+    ],
+    [
+      "terraform state list | grep aws_instance",
+      "Narrow the sample to lines containing “aws_instance”. Check the full matching line for context."
+    ],
+    [
+      "terraform state list | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "terraform workspace show",
+      "Confirm the active workspace before reviewing infrastructure state."
+    ],
+    [
+      "terraform workspace show | grep staging",
+      "Look for “staging” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "check-the-workspace": [
+    [
+      "terraform workspace show",
+      "Confirm the active workspace before reviewing infrastructure state."
+    ],
+    [
+      "terraform workspace show | grep staging",
+      "Narrow the sample to lines containing “staging”. Check the full matching line for context."
+    ],
+    [
+      "terraform workspace show | wc -l",
+      "Count output lines. Headers count too, and multiple values can share a single line."
+    ],
+    [
+      "terraform state list",
+      "Look for a managed resource address. State alone cannot confirm live health."
+    ],
+    [
+      "terraform state list | grep aws_instance",
+      "Look for “aws_instance” in the related report and compare the evidence before acting."
+    ]
+  ],
+  "identity-lab": [
+    [
+      "uname",
+      "Identify the kernel family. Linux is shared by both profiles."
+    ],
+    [
+      "arch",
+      "Check which architecture a downloaded binary must target."
+    ],
+    [
+      "uname -a | grep x86_64",
+      "Verify the architecture appears in the full kernel report."
+    ],
+    [
+      "cat /etc/os-release",
+      "Compare distribution details with the kernel name."
+    ],
+    [
+      "hostname",
+      "Record which machine produced the diagnostic report."
+    ]
+  ],
+  "paths-lab": [
+    [
+      "cd ~/Documents && pwd",
+      "Set a known starting directory for relative paths."
+    ],
+    [
+      "ls ..",
+      "Inspect siblings through the parent directory."
+    ],
+    [
+      "realpath ../projects",
+      "Resolve the sibling directory without changing location."
+    ],
+    [
+      "pwd",
+      "Confirm that resolving a path left your working directory alone."
+    ],
+    [
+      "cd ../projects && pwd",
+      "Now enter that sibling and compare with the resolved path."
+    ]
+  ],
+  "files-lab": [
+    [
+      "ls -la /etc",
+      "Scan the configuration directory before narrowing your search."
+    ],
+    [
+      "find /etc -name \"host*\"",
+      "Locate files whose names start with host."
+    ],
+    [
+      "cat /etc/hostname",
+      "Verify the host identity from the matching file."
+    ],
+    [
+      "find /etc -name \"*release\"",
+      "Search by suffix when only part of a filename is known."
+    ],
+    [
+      "grep NAME /etc/os-release",
+      "Read just the matching distribution fields."
+    ]
+  ],
+  "text-lab": [
+    [
+      "echo web:ready:8080",
+      "Inspect one sample record and identify its three fields."
+    ],
+    [
+      "echo web:ready:8080 | cut -d : -f 1",
+      "Extract the service name using a colon separator."
+    ],
+    [
+      "echo web:ready:8080 | cut -d : -f 3",
+      "Select the port without altering the record."
+    ],
+    [
+      "echo web:ready:8080 | cut -d : -f 2 | tr ready READY",
+      "Convert each lowercase status character to its uppercase equivalent."
+    ],
+    [
+      "echo web:ready:8080 | grep ready",
+      "Keep the entire row when the status matches."
+    ]
+  ],
+  "permissions-lab": [
+    [
+      "whoami",
+      "Confirm the account under inspection."
+    ],
+    [
+      "id",
+      "Read numeric IDs as well as group names."
+    ],
+    [
+      "groups",
+      "Identify supplementary group memberships by name."
+    ],
+    [
+      "groups | grep sudo",
+      "Look for the sudo group. Actual privileges also depend on policy."
+    ],
+    [
+      "ls -l ~/welcome.txt",
+      "Compare the group owner against your memberships before interpreting permission bits."
+    ]
+  ],
+  "packages-lab": [
+    [
+      "apt list --installed | head -n 3",
+      "Preview the package listing and locate its version column."
+    ],
+    [
+      "apt list --installed | grep wget",
+      "Check whether the downloader is already available."
+    ],
+    [
+      "apt list --installed | grep curl",
+      "Look up the HTTP client separately."
+    ],
+    [
+      "sudo apt update",
+      "Refresh available versions before an install."
+    ],
+    [
+      "sudo apt install curl",
+      "Ensure the client is present in the simulation."
+    ]
+  ],
+  "services-lab": [
+    [
+      "sudo apt install redis-server",
+      "Prepare a service to generate journal events."
+    ],
+    [
+      "sudo systemctl start redis-server",
+      "Start the service and create a startup event."
+    ],
+    [
+      "systemctl is-active redis-server",
+      "Check the current state separately from the log."
+    ],
+    [
+      "journalctl -u redis-server -n 3",
+      "Limit the journal to this service and its last three events."
+    ],
+    [
+      "ss -ltnp",
+      "Cross-check the journal against the listening socket."
+    ]
+  ],
+  "network-lab": [
+    [
+      "ip route",
+      "Confirm there is a default route before blaming DNS."
+    ],
+    [
+      "nslookup repo.lab",
+      "Distinguish the resolver address from the final answer."
+    ],
+    [
+      "nslookup repo.lab | tail -n 1",
+      "Read the final address line in this simulated response."
+    ],
+    [
+      "nslookup repo.lab | tail -n 1 | cut -d \" \" -f 2",
+      "Extract the IP from that line for a report."
+    ],
+    [
+      "curl http://repo.lab",
+      "Confirm the resolved destination serves HTTP."
+    ]
+  ],
+  "storage-lab": [
+    [
+      "lsblk",
+      "Read disk and partition rows as a tree."
+    ],
+    [
+      "lsblk | grep vda",
+      "Inspect the disk and all matching partitions."
+    ],
+    [
+      "lsblk | grep part",
+      "Filter to partition rows."
+    ],
+    [
+      "df -h | grep vda1",
+      "Compare the root partition with its filesystem usage."
+    ],
+    [
+      "du ~",
+      "Measure home directory usage independently of the disk size."
+    ]
+  ],
+  "shell-lab": [
+    [
+      "test -f /etc/hostname && echo found",
+      "Check an expected file before reading."
+    ],
+    [
+      "test -d /etc && echo directory",
+      "Use the directory test for the parent folder."
+    ],
+    [
+      "test -f /etc/hostname && cat /etc/hostname",
+      "Read only when the file exists."
+    ],
+    [
+      "test -f /tmp/absent || echo missing",
+      "Run the alternative branch for a missing input."
+    ],
+    [
+      "if [ -f /etc/hostname ]; then echo yes; else echo no; fi",
+      "Compare the explicit conditional with the short check."
+    ]
+  ],
+  "logs-lab": [
+    [
+      "tail -n 3 /var/log/app.log",
+      "Limit the time window to three recent records."
+    ],
+    [
+      "tail -n 3 /var/log/app.log | grep ERROR",
+      "Keep only errors in the selected window."
+    ],
+    [
+      "tail -n 3 /var/log/app.log | grep INFO | wc -l",
+      "Compare the number of informational messages."
+    ],
+    [
+      "grep ERROR /var/log/app.log | tail -n 1",
+      "Find the last error anywhere in the log instead."
+    ],
+    [
+      "wc -l /var/log/app.log",
+      "Compare the size of the whole log with the three-line window."
+    ]
+  ],
+  "admin-lab": [
+    [
+      "printenv USER",
+      "Check which account the environment reports."
+    ],
+    [
+      "whoami",
+      "Compare that variable with the actual effective user."
+    ],
+    [
+      "printenv SHELL",
+      "Inspect the configured shell path."
+    ],
+    [
+      "pwd",
+      "Capture the working directory for reproducibility."
+    ],
+    [
+      "echo \"$USER\"",
+      "Check the value after shell expansion."
+    ]
+  ],
+  "debug-lab": [
+    [
+      "false || echo fallback",
+      "Simulate a failure and observe the alternative action."
+    ],
+    [
+      "true && echo success",
+      "Compare the successful path."
+    ],
+    [
+      "test -f /tmp/missing || echo retry",
+      "Detect an absent report without overwriting anything."
+    ],
+    [
+      "test -d /etc && echo directory",
+      "Verify a required directory exists."
+    ],
+    [
+      "test -f /etc/hostname && cat /etc/hostname",
+      "Read the expected input only after validation."
+    ]
+  ],
+  "ssh-lab": [
+    [
+      "echo ubuntu@web.example",
+      "Inspect the destination string without connecting."
+    ],
+    [
+      "echo ubuntu@web.example | cut -d @ -f 1",
+      "Select the remote login name."
+    ],
+    [
+      "echo ubuntu@web.example | cut -d @ -f 2",
+      "Select the remote host."
+    ],
+    [
+      "whoami",
+      "Compare your local account with the remote username."
+    ],
+    [
+      "hostname",
+      "Compare the current machine name with the sample target."
+    ]
+  ],
+  "devops-lab": [
+    [
+      "echo release-v1",
+      "Start with the old release label."
+    ],
+    [
+      "echo release-v1 | cut -d - -f 2",
+      "Extract the current version field."
+    ],
+    [
+      "echo release-v2 | cut -d - -f 2",
+      "Extract the proposed version using the same delimiter."
+    ],
+    [
+      "echo release-v2 | grep v2",
+      "Verify that the expected suffix appears."
+    ],
+    [
+      "echo release-v2 | cut -d - -f 1",
+      "Confirm that the label prefix stays unchanged."
+    ]
+  ],
+  "review-lab": [
+    [
+      "seq 1 6",
+      "Predict which records each later stage will receive."
+    ],
+    [
+      "seq 1 6 | tail -n 3",
+      "Keep records four through six."
+    ],
+    [
+      "seq 1 6 | tail -n 3 | head -n 1",
+      "Select the first record in the shortened stream."
+    ],
+    [
+      "seq 1 6 | head -n 1 | tail -n 3",
+      "Reverse the operations and explain why only one record survives."
+    ],
+    [
+      "seq 1 6 | tail -n 3 | wc -l",
+      "Check the number of rows after filtering."
+    ]
+  ]
+}

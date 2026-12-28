@@ -10,7 +10,7 @@
   width: 194px;
 }
 .selectors .segments:last-child {
-  width: 506px;
+  width: 605px;
 }
 .study,
 .dashboard {
@@ -195,6 +195,12 @@ summary::marker {
   header .sep {
     display: none;
   }
+  .selectors .segments:last-child svg {
+    display: none;
+  }
+  .selectors .segments:last-child {
+    width: 474px;
+  }
 }
 @media (max-width: 1080px) {
   .selectors .segments label {
@@ -205,17 +211,23 @@ summary::marker {
     width: 160px;
   }
   .selectors .segments:last-child {
-    width: 430px;
+    width: 422px;
   }
   .selectors {
     margin: 0;
     gap: 6px;
   }
 }
-@media (min-width: 761px) and (max-width: 930px) {
+@media (min-width: 761px) and (max-width: 980px) {
   header {
-    gap: 6px !important;
-    padding-inline: 10px;
+    gap: 4px !important;
+    padding-inline: 6px;
+  }
+  header button {
+    padding-inline: 6px;
+  }
+  .selectors .segments:last-child label {
+    font-size: 11px;
   }
   .selectors svg {
     display: none;
@@ -224,7 +236,7 @@ summary::marker {
     width: 125px;
   }
   .selectors .segments:last-child {
-    width: 346px;
+    width: 352px;
   }
 }
 @media (max-width: 760px) {
@@ -323,4 +335,38 @@ summary::marker {
 }
 .account summary {
   cursor: pointer;
+}
+
+.study .library-row {
+  justify-content: flex-start;
+  gap: 9px;
+}
+.library-row svg {
+  flex-shrink: 0;
+}
+.walk-step p {
+  margin: 14px 0 6px;
+}
+.walk-step b,
+.walkthrough summary {
+  color: var(--accent);
+}
+.study .scenario-option {
+  font:
+    12px/1.6 "JetBrains Mono Variable",
+    monospace;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.selectors .segments:last-child label {
+  padding-inline: 2px;
+  gap: 4px;
+}
+@media (max-width: 560px) {
+  .selectors .segments:last-child {
+    width: 100%;
+  }
+  .selectors .segments:last-child label {
+    font-size: clamp(9px, 2.75vw, 12px);
+  }
 }

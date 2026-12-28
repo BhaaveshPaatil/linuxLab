@@ -13,6 +13,8 @@ import {
 import { guide, type Shell } from "../simulator/shell";
 import {
   lessons,
+  scenarios,
+  walkthrough,
   challenges,
   assess,
   empty,
@@ -115,6 +117,11 @@ export function useLearning() {
     task,
     tutorTask: task ?? context,
     validate,
+    solve: (id: string) => save((s) => update(s, { completed: id })),
+    openLesson: (i: number) => {
+      setLesson(i);
+      choose("Lessons");
+    },
     addBonus: (item: ReturnType<typeof bonusTask>) => {
       setBonus(item);
       setChallenge(challenges.length);
@@ -144,7 +151,14 @@ export function Study({
   const [list, setList] = useState(false);
   const [search, filter] = useState("");
   const matches = lessons.filter((item) =>
-    [item.track, item.title, item.demo, item.solution, item.concept]
+    [
+      item.track,
+      item.title,
+      item.demo,
+      item.solution,
+      item.concept,
+      ...walkthrough(item.id).flat(),
+    ]
       .join(" ")
       .toLowerCase()
       .includes(search.trim().toLowerCase()),
@@ -238,6 +252,11 @@ export function Study({
                   open={!!search || lessons[l.index]?.track === track}
                 >
                   <summary>
+                    {lessons
+                      .filter((t) => t.track === track)
+                      .every((t) => l.stats.completed.includes(t.id)) && (
+                      <Check className="done inline" aria-label="Completed" />
+                    )}{" "}
                     {track} ·{" "}
                     {
                       group.filter((t) => l.stats.completed.includes(t.id))
@@ -256,12 +275,11 @@ export function Study({
                         filter("");
                       }}
                     >
-                      {item.title}
-                      {l.stats.completed.includes(item.id) ? (
-                        <Check className="done" />
-                      ) : (
-                        <ChevronRight />
+                      {l.stats.completed.includes(item.id) && (
+                        <Check className="done" aria-label="Completed" />
                       )}
+                      {item.title}
+                      <ChevronRight />
                     </button>
                   ))}
                 </details>
@@ -283,13 +301,14 @@ export function Study({
                 setList(false);
               }}
             >
-              <span>{String(i + 1).padStart(2, "0")}</span>
-              {item.title}
-              {l.stats.completed.includes(item.id) ? (
-                <Check className="done" aria-label="Completed" />
-              ) : (
-                <ChevronRight />
+              {!l.stats.completed.includes(item.id) && (
+                <span>{String(i + 1).padStart(2, "0")}</span>
               )}
+              {l.stats.completed.includes(item.id) && (
+                <Check className="done" aria-label="Completed" />
+              )}
+              {item.title}
+              <ChevronRight />
             </button>
           ))
         )}
@@ -306,11 +325,14 @@ export function Study({
           Browse all
         </button>
       </div>
-      <h2>{a.title}</h2>
+      <h2>
+        {complete && <Check className="done inline" aria-label="Completed" />}{" "}
+        {a.title}
+      </h2>
       {"concept" in a ? (
         <>
           <p>{a.concept}</p>
-          <h3>Try this in the terminal</h3>
+
           {["AWS", "Docker", "Git", "Terraform", "Kubernetes"].includes(
             a.track,
           ) && (
@@ -319,12 +341,33 @@ export function Study({
               external connection is made.
             </p>
           )}
-          <Example value={a.demo} />
+          {!walkthrough(a.id).some(([cmd]) => cmd === a.demo) && (
+            <Example value={a.demo} />
+          )}
         </>
       ) : (
         <span className="level">{a.difficulty}</span>
       )}
       <p>{a.scenario}</p>
+      {"concept" in a && (
+        <details className="walkthrough" open>
+          <summary>
+            Command walkthrough · {walkthrough(a.id).length} steps
+          </summary>
+          <p>
+            Run these in order in the simulator. Use a fresh tab if you want to
+            keep your current files unchanged.
+          </p>
+          {walkthrough(a.id).map(([cmd, note], i) => (
+            <div className="walk-step" key={cmd}>
+              <p>
+                <b>{i + 1}.</b> {note}
+              </p>
+              <Example value={cmd} />
+            </div>
+          ))}
+        </details>
+      )}
       <section className="exercise">
         <div className="study-row">
           <strong>Your task</strong>
@@ -519,6 +562,10 @@ export function Dashboard({ learning: l }: { learning: Learning }) {
       <div className="metrics">
         {Object.entries({
           Lessons: lessonCount + " / " + lessons.length,
+          Scenarios:
+            scenarios.filter((q) => s.completed.includes(q.id)).length +
+            " / " +
+            scenarios.length,
           Challenges: challengeCount + " / " + challenges.length,
           Commands: s.commands.length + " / " + Object.keys(guide).length,
           "Practice streak": streak(s.days) + " days",
@@ -571,7 +618,7 @@ export function Dashboard({ learning: l }: { learning: Learning }) {
       </p>
       <details>
         <summary>Completed activities</summary>
-        {[...lessons, ...challenges]
+        {[...lessons, ...challenges, ...incidents, ...scenarios]
           .filter((t) => s.completed.includes(t.id))
           .map((t) => (
             <div className="criterion done" key={t.id}>

@@ -1,3 +1,9 @@
+import scenarios from "./scenarios.json" with { type: "json" };
+import guides from "./guides.json" with { type: "json" };
+export { scenarios };
+export function walkthrough(id: string): string[][] {
+  return (guides as Record<string, string[][]>)[id] ?? [];
+}
 import interview from "./lessons.json" with { type: "json" };
 import extended from "./extended.json" with { type: "json" };
 export { interview };
@@ -15,7 +21,8 @@ import { incidents } from "./incidents.ts";
 import { guide, type Shell } from "../simulator/shell.ts";
 export { lessons, challenges };
 export type Activity = (typeof lessons)[number] | (typeof challenges)[number];
-export type Mode = "Explain" | "Practice" | "Lessons" | "Interview" | "Debug";
+export type Mode =
+  "Explain" | "Practice" | "Lessons" | "Interview" | "Debug" | "Scenarios";
 
 export function assess(task: Activity, shell: Shell) {
   return task.rules.map((rule) => {
@@ -126,8 +133,9 @@ export function restore(raw: string | null, legacy: string | null): Stats {
     stats.days = list(data.days);
     stats.completed = list(data.completed).filter(
       (id) =>
-        [...lessons, ...challenges, ...incidents].some((t) => t.id === id) ||
-        /^bonus-[a-z]{3,16}-(log|disk|service)-(600|640)$/.test(id),
+        [...lessons, ...challenges, ...incidents, ...scenarios].some(
+          (t) => t.id === id,
+        ) || /^bonus-[a-z]{3,16}-(log|disk|service)-(600|640)$/.test(id),
     );
     if (Number.isSafeInteger(data.seconds) && data.seconds > 0)
       stats.seconds = data.seconds;

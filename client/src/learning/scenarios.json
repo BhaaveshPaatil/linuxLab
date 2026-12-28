@@ -1,0 +1,275 @@
+[
+  {
+    "id": "scenario-identity",
+    "guide": "identity",
+    "title": "Wrong deployment user",
+    "question": "A build created files under an unexpected owner. Which command shows the effective username of this shell?",
+    "answer": "whoami",
+    "options": [
+      "hostname",
+      "whoami",
+      "pwd"
+    ],
+    "reason": "whoami shows the account used for this command. The host and path can stay the same when the user changes."
+  },
+  {
+    "id": "scenario-paths",
+    "guide": "paths",
+    "title": "Lost in a checkout",
+    "question": "A relative path failed after a script changed directories. How do you confirm your current location without moving?",
+    "answer": "pwd",
+    "options": [
+      "pwd",
+      "cd ~",
+      "ls -a"
+    ],
+    "reason": "pwd prints the absolute working directory. Changing directories first would hide the cause."
+  },
+  {
+    "id": "scenario-files",
+    "guide": "files",
+    "title": "Missing configuration",
+    "question": "A service expects a file starting with host somewhere under /etc. Which search includes nested directories?",
+    "answer": "find /etc -name \"host*\"",
+    "options": [
+      "ls /etc",
+      "cat /etc/os-release",
+      "find /etc -name \"host*\""
+    ],
+    "reason": "find descends into subdirectories. Quotes keep the shell from expanding the wildcard early."
+  },
+  {
+    "id": "scenario-text",
+    "guide": "text",
+    "title": "Duplicate alert labels",
+    "question": "Your log levels are INFO, ERROR, INFO. Which pipeline prints each severity once even when duplicates are separated?",
+    "answer": "cut -d \" \" -f 1 /var/log/app.log | sort | uniq",
+    "options": [
+      "cut -d \" \" -f 1 /var/log/app.log | uniq",
+      "sort /var/log/app.log",
+      "cut -d \" \" -f 1 /var/log/app.log | sort | uniq"
+    ],
+    "reason": "Extract the field first. Sorting puts equal labels next to each other so uniq can remove repeats."
+  },
+  {
+    "id": "scenario-permissions",
+    "guide": "permissions",
+    "title": "Private deployment notes",
+    "question": "An existing file should be readable and writable by its owner only. Which mode achieves that?",
+    "answer": "chmod 600 ~/notes",
+    "options": [
+      "chmod 600 ~/notes",
+      "chmod 640 ~/notes",
+      "chmod 400 ~/notes"
+    ],
+    "reason": "The first digit gives the owner read and write. Both other digits must be zero. Mode 400 also removes owner write access."
+  },
+  {
+    "id": "scenario-packages",
+    "guide": "packages",
+    "title": "Stale package index",
+    "question": "A new package is absent from the local index. Which step refreshes available package metadata?",
+    "answer": "sudo apt update",
+    "options": [
+      "apt list --installed",
+      "sudo apt update",
+      "systemctl list-units"
+    ],
+    "reason": "Refreshing metadata lets the package manager discover newer releases. Listing installed packages only shows local inventory."
+  },
+  {
+    "id": "scenario-services",
+    "guide": "services",
+    "title": "Port already occupied",
+    "question": "A second web server cannot bind port 80. Which command shows listening TCP ports and available process details?",
+    "answer": "ss -ltnp",
+    "options": [
+      "ss -ltnp",
+      "ip route",
+      "systemctl list-units"
+    ],
+    "reason": "Look for port 80 and its owner before restarting anything. A list of services cannot tell you which socket each owns."
+  },
+  {
+    "id": "scenario-network",
+    "guide": "network",
+    "title": "Works by address only",
+    "question": "The repository responds by IP but fails by hostname. Which check isolates DNS resolution?",
+    "answer": "nslookup repo.lab",
+    "options": [
+      "ip route",
+      "ss -ltnp",
+      "nslookup repo.lab"
+    ],
+    "reason": "A name lookup shows whether DNS returns an address. Compare it with the working IP before changing routing."
+  },
+  {
+    "id": "scenario-storage",
+    "guide": "storage",
+    "title": "No space left",
+    "question": "A write fails and you need to compare available disk space across mounted filesystems. What do you run first?",
+    "answer": "df -h",
+    "options": [
+      "free -m",
+      "df -h",
+      "lsblk"
+    ],
+    "reason": "df reports used and available filesystem space. free measures RAM and lsblk maps devices."
+  },
+  {
+    "id": "scenario-shell",
+    "guide": "shell",
+    "title": "Guard a script",
+    "question": "Print present only when /etc/hostname exists as a regular file. Which line works?",
+    "answer": "test -f /etc/hostname && echo present",
+    "options": [
+      "test -f /etc/hostname || echo present",
+      "echo present",
+      "test -f /etc/hostname && echo present"
+    ],
+    "reason": "The file test succeeds for a regular file. The double ampersand runs the next command on success."
+  },
+  {
+    "id": "scenario-logs",
+    "guide": "logs",
+    "title": "Measure failure volume",
+    "question": "An incident report needs the number of lines containing ERROR. Which pipeline gives that count?",
+    "answer": "grep ERROR /var/log/app.log | wc -l",
+    "options": [
+      "grep ERROR /var/log/app.log | wc -l",
+      "wc -l /var/log/app.log",
+      "grep ERROR /var/log/app.log | sort"
+    ],
+    "reason": "Filter first so wc counts only matching lines. A matching line may contain more than one error word."
+  },
+  {
+    "id": "scenario-admin",
+    "guide": "admin",
+    "title": "Unknown server image",
+    "question": "You joined a team and need the installed distribution and release before selecting packages. Where do you look?",
+    "answer": "cat /etc/os-release",
+    "options": [
+      "uname -a",
+      "cat /etc/os-release",
+      "hostname"
+    ],
+    "reason": "The distribution publishes its identity in os-release. Kernel details alone cannot reliably identify the distribution."
+  },
+  {
+    "id": "scenario-debug",
+    "guide": "debug",
+    "title": "Missing config at startup",
+    "question": "An app starts with defaults. Which command isolates the error message from its log before you change files?",
+    "answer": "grep ERROR /var/log/app.log",
+    "options": [
+      "head -n 1 /var/log/app.log",
+      "grep ERROR /var/log/app.log",
+      "grep INFO /var/log/app.log"
+    ],
+    "reason": "The error names the missing configuration. Inspect the expected path and permissions before editing."
+  },
+  {
+    "id": "scenario-ssh",
+    "guide": "ssh",
+    "title": "Private key permissions",
+    "question": "SSH refuses an existing practice key because other users can read it. Which command gives only the owner read access and nobody write access?",
+    "answer": "chmod 400 ~/.ssh/demo.pem",
+    "options": [
+      "chmod 644 ~/.ssh/demo.pem",
+      "chmod 700 ~/.ssh",
+      "chmod 400 ~/.ssh/demo.pem"
+    ],
+    "reason": "Mode 400 protects the file itself. A directory permission change does not change the file mode. Use only a dummy file here."
+  },
+  {
+    "id": "scenario-devops",
+    "guide": "devops",
+    "title": "Release mismatch",
+    "question": "Your staging version file contains release-v2. How do you extract just v2?",
+    "answer": "cut -d - -f 2 ~/projects/staging/version",
+    "options": [
+      "cut -d - -f 2 ~/projects/staging/version",
+      "cat ~/projects/staging/version",
+      "cut -d - -f 1 ~/projects/staging/version"
+    ],
+    "reason": "The hyphen separates two fields. Field one contains release and field two contains v2."
+  },
+  {
+    "id": "scenario-review",
+    "guide": "review",
+    "title": "Newest records",
+    "question": "A command emits records in oldest-first order. Which pipeline shows only the final two?",
+    "answer": "seq 1 5 | tail -n 2",
+    "options": [
+      "seq 1 5 | head -n 2",
+      "seq 1 5 | tail -n 2",
+      "seq 1 5 | wc -l"
+    ],
+    "reason": "tail retains the last records, which are 4 and 5 in this sample. head returns the first two."
+  },
+  {
+    "id": "scenario-verify-the-active-account",
+    "guide": "verify-the-active-account",
+    "title": "Unexpected AWS resources",
+    "question": "The instance list looks unfamiliar. Which command checks the account behind your active credentials before further investigation?",
+    "answer": "aws sts get-caller-identity --query Account --output text",
+    "options": [
+      "aws s3 ls",
+      "aws ecr describe-repositories --query \"repositories[].repositoryName\" --output text",
+      "aws sts get-caller-identity --query Account --output text"
+    ],
+    "reason": "Compare the returned account ID with your intended target. Resource names can be similar across accounts."
+  },
+  {
+    "id": "scenario-investigate-exited-containers",
+    "guide": "investigate-exited-containers",
+    "title": "Vanished worker",
+    "question": "The worker disappeared from docker ps after deployment. How do you check whether it exited?",
+    "answer": "docker ps -a",
+    "options": [
+      "docker ps -a",
+      "docker image ls",
+      "docker network ls"
+    ],
+    "reason": "The all flag includes stopped containers. Find the exit status and then inspect the worker logs."
+  },
+  {
+    "id": "scenario-inspect-previous-pod-logs",
+    "guide": "inspect-previous-pod-logs",
+    "title": "Restarting pod",
+    "question": "The worker keeps restarting in the shop namespace. How do you read the logs from the last failed container?",
+    "answer": "kubectl logs -n shop worker-8c --previous",
+    "options": [
+      "kubectl get pods -n shop",
+      "kubectl get deployments -n shop",
+      "kubectl logs -n shop worker-8c --previous"
+    ],
+    "reason": "The previous flag requests the prior container instance. The status tables tell you about restarts but omit the application error."
+  },
+  {
+    "id": "scenario-review-working-changes",
+    "guide": "review-working-changes",
+    "title": "Pre-commit review",
+    "question": "Before committing, you need to spot modified and untracked files. What shows both?",
+    "answer": "git status --short",
+    "options": [
+      "git log --oneline -3",
+      "git status --short",
+      "pwd"
+    ],
+    "reason": "A question-mark pair identifies untracked files. Review those paths before staging them."
+  },
+  {
+    "id": "scenario-check-the-workspace",
+    "guide": "check-the-workspace",
+    "title": "Wrong infrastructure target",
+    "question": "Your team uses separate Terraform workspaces. What confirms the currently selected workspace?",
+    "answer": "terraform workspace show",
+    "options": [
+      "terraform workspace show",
+      "terraform state list",
+      "git status --short"
+    ],
+    "reason": "Read the workspace name and compare it with the intended environment. A resource address may exist in multiple workspaces."
+  }
+]

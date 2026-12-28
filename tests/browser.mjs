@@ -268,6 +268,32 @@ try {
   await page.getByText("Focus terminal").click();
   await type("docker ps | grep nginx > ~/running-containers.txt");
   await page.getByText("Lesson completed", { exact: true }).waitFor();
+  await page.getByText("Browse all").click();
+  await page
+    .locator(".library-row")
+    .filter({ hasText: "Running containers" })
+    .getByLabel("Completed")
+    .waitFor();
+  const scenarios = page.getByRole("radio", { name: "Scenarios" });
+  await scenarios.click();
+  await page.getByText("Wrong deployment user").click();
+  await page
+    .locator(".scenario-option")
+    .filter({ hasText: "hostname" })
+    .click();
+  await page.getByText(/Try another option/).waitFor();
+  await page.locator(".scenario-option").filter({ hasText: "whoami" }).click();
+  await page.getByText("Correct", { exact: true }).waitFor();
+  await page.reload();
+  await scenarios.click();
+  await page
+    .locator(".library-row")
+    .filter({ hasText: "Wrong deployment user" })
+    .getByLabel("Completed")
+    .waitFor();
+  await page.getByText("Wrong deployment user").click();
+  await page.getByText("Review lesson").click();
+  assert.ok((await page.locator(".walk-step").count()) >= 5);
   assert.deepEqual(errors, []);
   console.log("Browser checks passed");
 } finally {
