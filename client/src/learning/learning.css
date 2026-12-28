@@ -276,3 +276,51 @@ summary::marker {
     padding: 5px;
   }
 }
+
+.account {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 20px;
+  padding: 16px;
+  background: var(--bar);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 13px;
+}
+.account form {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.account label {
+  flex: 1;
+  min-width: 140px;
+  margin: 0;
+}
+.account input {
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--text);
+}
+.account p {
+  margin: 0;
+  color: var(--dim);
+}
+.account button {
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  justify-content: center;
+}
+.account form button {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+.account summary {
+  cursor: pointer;
+}

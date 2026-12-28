@@ -16,28 +16,21 @@ import {
   challenges,
   assess,
   empty,
-  restore,
   update,
   summary,
   streak,
-  key,
   type Mode,
-  type Stats,
   type Activity,
 } from "./engine";
 import "./learning.css";
 import { incidents, incidentFor } from "./incidents";
 import { bonusTask, requestBonus } from "./bonus";
 
-function readStats() {
-  try {
-    return restore(localStorage.getItem(key), localStorage.getItem("practice"));
-  } catch {
-    return empty();
-  }
-}
+import { useProgress } from "./cloud";
+import { Account } from "./Account";
 export function useLearning() {
-  const [stats, save] = useState(readStats);
+  const account = useProgress();
+  const { stats, save, warning } = account;
   const [mode, setMode] = useState<Mode>("Explain");
   const [context, setContext] = useState<Activity>();
   const first = (set: Activity[]) =>
@@ -47,7 +40,7 @@ export function useLearning() {
     );
   const [lesson, setLesson] = useState(() => first(lessons));
   const [challenge, setChallenge] = useState(() => first(challenges));
-  const [warning, warn] = useState(false);
+
   const [round, setRound] = useState<string[]>([]);
   const active = useRef(0);
   const [bonus, setBonus] = useState<ReturnType<typeof bonusTask>>();
@@ -61,13 +54,12 @@ export function useLearning() {
     setMode(value);
   }
   useEffect(() => {
-    try {
-      localStorage.setItem(key, JSON.stringify(stats));
-      localStorage.removeItem("practice");
-    } catch {
-      warn(true);
-    }
-  }, [stats]);
+    setRound([]);
+    setBonus(undefined);
+    setLesson(first(lessons));
+    setChallenge(first(challenges));
+    active.current = 0;
+  }, [account.user?.id]);
   useEffect(() => {
     function mark() {
       active.current = Date.now();
@@ -128,6 +120,7 @@ export function useLearning() {
       setChallenge(challenges.length);
     },
     warning,
+    account,
     clear,
     round,
     answer,
@@ -517,6 +510,7 @@ export function Dashboard({ learning: l }: { learning: Learning }) {
   const minutes = Math.floor(s.seconds / 60);
   return (
     <div className="dashboard">
+      <Account key={l.account.user?.id ?? "guest"} account={l.account} />
       <h2>{percent}% of activities completed</h2>
       <progress
         value={lessonCount + challengeCount}

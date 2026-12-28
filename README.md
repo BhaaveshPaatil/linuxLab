@@ -81,10 +81,14 @@ The local browser and companion handle the private key in memory. The companion 
 | [Express tutor API](server/src/tutor.ts) | Validate requests and send limited context to Gemini when enabled. |
 | [Local companion](server/src/ssh/companion.ts) | Connect a loopback WebSocket to an SSH session using ssh2. |
 
+## Accounts and learning progress
+
+Open **Account** to view your profile and progress. Guest mode works locally. With [Supabase configured](docs/ACCOUNTS.md), sign in by email or an enabled Google or GitHub provider, optionally import guest achievements, and sync progress across devices. Wait for **Synced** before closing the tab.
+
 ## Data and resets
 
 - **Clear** removes visible output. **Restart** starts a new shell on the same virtual disk. **Factory reset** replaces the active disk. Closing a tab or reloading discards its virtual files.
-- The dashboard stores progress and successful command names in this browser's local storage. **Reset progress** clears learning data independently of virtual files.
+- In guest mode the dashboard stores progress and successful command names in this browser's local storage. **Reset progress** clears learning data independently of virtual files.
 - Automatic explanations stay local. Asking Gemini sends your question, up to three recent exchanges, the current task and up to four command summaries. Summaries can include recognized commands, selected flags, exit codes, error categories and standard directory names. The app excludes raw terminal input, file contents and output from these summaries. Keep secrets out of chat. Switching tabs or starting a new conversation clears the tutor context.
 
 ## Test the project

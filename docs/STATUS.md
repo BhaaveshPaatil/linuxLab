@@ -1,6 +1,6 @@
 # Implementation status
 
-## Phases 1 through 6
+## Phases 1 through 8
 
 - [x] React, TypeScript, Vite, Tailwind and xterm.js workspace
 - [x] Independent terminal tabs, history, completion, clear, restart and factory reset
@@ -13,7 +13,9 @@
 - [x] Phase 5 · Virtual packages, processes, services, networking, bounded shell scripts, script editor and seven debugging cases
 - [x] Phase 6 · Separate Live SSH page, authenticated gateway, host verification, local integration tests
 - [x] Phase 7 · Per-user local SSH companion with private pairing, public IPv4 filtering, destination review and local key selection. Hosted SSH disabled.
-- [ ] Verify a real authorized EC2 instance and hosted deployment
+- [ ] Verify a real authorized EC2 instance
+- [x] Phase 8 · Optional Supabase sign-in, profile editing and account progress sync with mock browser tests
+- [ ] Connect Supabase and verify production sign-in and row isolation using [the setup guide](ACCOUNTS.md)
 
 ## Scope
 
@@ -28,5 +30,5 @@ Phase 4 added JSON learning content, automatic checklist validation, interview r
 Phase 3 added optional Gemini questions, local fallback, a rose and peach light theme, and mock-provider tests. Automatic explanations use the offline guide. Free-form answers require a working Google AI Studio key.
 
 The initial release introduced the virtual disk and parser, connected the command engine to xterm.js, added local learning tools, and verified command behavior and key browser flows. See the Git history for subsequent changes.
-Follow-up work added separate Ubuntu and generic Linux sessions and a Vercel API function. Hosted behavior was tested locally with a mock provider. Live deployment is pending.
+Follow-up work added separate Ubuntu and generic Linux sessions and a Vercel API function. Hosted behavior was tested locally with a mock provider. The workspace is deployed on Vercel.
 The workspace now uses sliding environment and mode controls, warm ivory light mode and a reduced-motion-aware theme transition.

@@ -27,6 +27,7 @@ import {
   Folder,
   SquarePen,
   ChartNoAxesColumn,
+  UserRound,
   Monitor,
   Check,
 } from "lucide-react";
@@ -260,6 +261,12 @@ function App() {
           <Server size={16} />
           <span>Live SSH</span>
         </a>
+        <button title="Account and sync" onClick={() => open("Progress")}>
+          <UserRound size={16} />
+          <span className="wide">
+            {learning.account.user ? "Profile" : "Account"}
+          </span>
+        </button>
         <button title="Learning progress" onClick={() => open("Progress")}>
           <ChartNoAxesColumn size={17} />
           <span className="wide">
@@ -641,7 +648,9 @@ function App() {
               <p>
                 {modal === "Factory reset"
                   ? "Delete virtual changes in this tab? Your learning progress will stay intact."
-                  : "Clear all learning progress, interview scores and activity history? Your files will stay intact."}
+                  : learning.account.user
+                    ? "Reset your account progress on all devices? Your files and guest progress will stay intact."
+                    : "Clear all learning progress, interview scores and activity history? Your files will stay intact."}
               </p>
               <button
                 onClick={() => {
