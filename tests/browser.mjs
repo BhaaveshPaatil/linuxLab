@@ -27,7 +27,10 @@ try {
   };
   const click = (title) => page.getByTitle(title, { exact: true }).click();
   await page.locator(".xterm").waitFor();
+  await page.getByText("Hi, I’m Aman.").waitFor();
+  await page.locator(".welcome-avatar").evaluate((image) => image.decode());
   await type("mkdir demo");
+  await page.locator(".answer .aman-byline").first().waitFor();
   await page.keyboard.type("cd dem");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");

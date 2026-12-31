@@ -1,3 +1,4 @@
+import aman from "./aman.png";
 import { attemptFor, observeLab, startLab } from "./learning/labs";
 import { Scenarios } from "./learning/Scenarios";
 import { ClipboardPaste } from "lucide-react";
@@ -448,8 +449,8 @@ function App() {
               </>
             ) : (
               <>
-                <Sparkles className="purple" size={18} />
-                <strong className="ml-1">AI Tutor</strong>
+                <img className="aman" src={aman} alt="" />
+                <strong className="ml-1">Aman · AI Tutor</strong>
                 <span
                   className="badge"
                   title={model || "Open Settings to configure Gemini"}
@@ -516,14 +517,12 @@ function App() {
             <>
               <div className="feed grow overflow-y-auto">
                 <div className="flex gap-3">
-                  <div className="avatar">
-                    <Sparkles size={19} />
-                  </div>
+                  <img className="aman welcome-avatar" src={aman} alt="" />
                   <div>
-                    <strong>LinuxLab Tutor</strong>
+                    <strong>Hi, I’m Aman.</strong>
                     <p>
                       {model
-                        ? "Ask me about Linux or your last command. I can help explain errors and suggest a next step."
+                        ? "I’ll guide you through Linux one command at a time. Try a command or ask me about an error."
                         : "I’ll explain commands locally. Ask about a Linux command below, or open Settings to connect Gemini."}
                     </p>
                     {!messages.length && (
@@ -544,14 +543,22 @@ function App() {
                 </div>
                 {messages.map((m, i) => (
                   <div key={i} className={m.user ? "question" : "answer"}>
-                    {m.source && <div className="tutor-note">{m.source}</div>}
+                    {!m.user && (
+                      <div className="aman-byline">
+                        <img className="aman" src={aman} alt="" />
+                        <strong>Aman</strong>
+                        {m.source && (
+                          <span className="tutor-note">{m.source}</span>
+                        )}
+                      </div>
+                    )}
                     {m.cmd && <code>$ {m.cmd}</code>}
                     {m.user ? m.text : <TutorReply text={m.text} />}
                   </div>
                 ))}
                 {busy && (
                   <div role="status" className="tutor-note">
-                    Asking Gemini…
+                    Aman is thinking…
                   </div>
                 )}
                 <div ref={end} />
@@ -580,7 +587,7 @@ function App() {
                 >
                   <input
                     className="grow min-w-0"
-                    placeholder="Ask about a command…"
+                    placeholder="Ask Aman about a command…"
                     aria-label="Tutor question"
                     maxLength={1500}
                     disabled={busy}
